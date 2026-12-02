@@ -96,7 +96,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
 <script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){}</script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 23</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 24</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -216,7 +216,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 23 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 24 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <nav>
@@ -292,6 +292,7 @@ function aplicarCotacoesBrapi(aplicadas){
     state.quotes[asset.id]={value:a.price,date:st.date,time:st.hhmm,source:"brapi",nome:(a.nome||prevQ.nome||"")};
     n++;
   });
+  if(n>0){try{localStorage.setItem("mdi-cot-auto",String(Date.now()))}catch(e){}}
   return n;
 }
 function fmt(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -795,6 +796,40 @@ function atualizarCotacoes(){
     .then(function(){btn.disabled=false;btn.textContent="🔄 Atualizar cotações"});
 }
 $("btn-atualizar-cot").addEventListener("click",atualizarCotacoes);
+/* ===== Cotações automáticas (no espírito do auto-sync) =====
+   Ao abrir o app (e ao voltar pra ele), se houver token da brapi e a
+   última atualização tiver mais de 6 horas, busca as cotações em
+   silêncio — a mesma chamada do botão manual. Trava de economia: no
+   máximo 1 busca automática por abertura e 1 a cada 6 horas (o plano
+   gratuito tem limite). Falhou (sem rede, token inválido): silêncio,
+   mantém as cotações antigas e o app segue normal. */
+var cotAutoFeito=false;
+function cotAutoTalvez(){
+  if(cotAutoFeito)return;
+  var token=getToken();if(!token)return;
+  var ultima=0;try{ultima=Number(localStorage.getItem("mdi-cot-auto")||0)}catch(e){}
+  if(ultima&&Date.now()-ultima<6*3600*1000)return;
+  var pos=posAtual();
+  var alvo=state.assets.filter(function(a){return a.type!=="tesouro"&&pos[a.id]&&pos[a.id].qty>0});
+  if(!alvo.length)return;
+  cotAutoFeito=true;
+  var tickers=alvo.map(function(a){return a.ticker});
+  fetch("https://brapi.dev/api/quote/"+tickers.map(function(t){return encodeURIComponent(t)}).join(",")+"?token="+encodeURIComponent(token))
+    .then(function(r){if(!r.ok)throw new Error("http");return r.json()})
+    .then(function(json){
+      if(json&&json.error&&!json.results)return;
+      var r=parseBrapiQuotes(json,tickers);
+      var n=aplicarCotacoesBrapi(r.aplicadas);
+      if(n>0){
+        registrarSnapshot();save();renderAll();
+        var agora=new Date();function p2(x){return String(x).padStart(2,"0")}
+        var el=$("cot-auto-msg");
+        if(el)el.innerHTML='<p class="peq">🔄 Cotações atualizadas sozinhas às '+p2(agora.getHours())+":"+p2(agora.getMinutes())+".</p>";
+      }
+    })
+    .catch(function(){cotAutoFeito=false});
+}
+
 $("btn-tema").addEventListener("click",function(){aplicarTema(document.documentElement.dataset.tema==="escuro"?"claro":"escuro")});
 aplicarTema(document.documentElement.dataset.tema||temaSalvo()||"claro");
 /* Meta de renda: salvar (delegação, o card é redesenhado) */
@@ -861,7 +896,8 @@ save();renderAll();
 
 
 syncOnOpen();
-document.addEventListener("visibilitychange",function(){if(document.hidden)flushAutoSync()});
+cotAutoTalvez();
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushAutoSync();else cotAutoTalvez()});
 
 /* Pizza (donut) em SVG puro: partes [{rotulo, valor, cor}] */
 function pizzaSVG(partes,titulo,clicavel){
