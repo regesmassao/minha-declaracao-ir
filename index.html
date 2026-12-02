@@ -96,7 +96,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
 <script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){}</script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 21</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 22</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -216,7 +216,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 21 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 22 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <nav>
@@ -669,14 +669,16 @@ $("btn-excel").addEventListener("click",function(){
 });
 
 
-/* ===== Procurar ativo na B3 (lista via brapi, a mesma das cotações) =====
-   A lista de ativos da B3 é baixada uma vez e fica em cache neste
-   aparelho por 7 dias (fora do backup). Tocar num resultado: se o
-   ativo já está na carteira, só seleciona; se não está, cria o ativo
-   (tipo pela classe da brapi: fund=FII, etf=ETF, resto=Ação) e já
-   deixa selecionado pra lançar a operação. */
+/* ===== Procurar ativo na B3 (brapi, a mesma das cotações) =====
+   Autocomplete: digitou 2+ letras (do ticker OU do nome), ele busca
+   na brapi e mostra as possibilidades pra tocar — ninguém sabe a
+   lista da B3 de cabeça. Se a lista completa já estiver em cache
+   neste aparelho, a busca é local e instantânea. Tocar num
+   resultado: se o ativo já está na carteira, só seleciona; se não
+   está, cria o ativo (fund=FII, etf=ETF, resto=Ação) e já deixa
+   selecionado pra lançar a operação. */
 var B3_LS="mdi-b3lista";
-var b3Itens=null,b3Timer=null;
+var b3Itens=null,b3Timer=null,b3Seq=0;
 function b3TipoMap(t){if(t==="fund")return "fii";if(t==="etf")return "etf";return "acao"}
 function b3DoCache(){
   try{var c=JSON.parse(localStorage.getItem(B3_LS)||"null");
@@ -684,24 +686,20 @@ function b3DoCache(){
   }catch(e){}
   return null;
 }
-function carregarB3(){
-  if(b3Itens)return Promise.resolve(b3Itens);
-  var cache=b3DoCache();
-  if(cache){b3Itens=cache;return Promise.resolve(b3Itens)}
-  var token=getToken();
-  if(!token)return Promise.reject(new Error("token"));
-  return fetch("https://brapi.dev/api/quote/list?token="+encodeURIComponent(token))
-    .then(function(r){if(!r.ok)throw new Error("http");return r.json()})
-    .then(function(j){
-      var arr=(j&&j.stocks)||[];
-      b3Itens=arr.filter(function(x){return x&&x.stock}).map(function(x){return [String(x.stock),String(x.name||""),b3TipoMap(x.type)]});
-      if(!b3Itens.length)throw new Error("vazia");
-      try{localStorage.setItem(B3_LS,JSON.stringify({quando:Date.now(),itens:b3Itens}))}catch(e){}
-      return b3Itens;
-    });
-}
 function b3Norm(x){return String(x||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
-function buscarB3(q){
+function b3Linhas(res){
+  return res.map(function(it){
+    var ja=state.assets.filter(function(a){return a.ticker.toUpperCase()===it[0].toUpperCase()})[0];
+    return '<div class="item" data-b3="'+esc(it[0])+'" data-b3tipo="'+it[2]+'" data-b3nome="'+esc(it[1])+'" style="cursor:pointer"><strong>'+esc(it[0])+"</strong> · "+esc(it[1])+' <span class="peq">· '+CLASSES[it[2]]+(ja?" · já na carteira":"")+"</span></div>";
+  }).join("");
+}
+function b3Mostra(res,q){
+  var box=$("op-b3-res"),msg=$("op-b3-msg");
+  if(!res.length){box.innerHTML="";msg.textContent="Nada encontrado na B3 para \""+q+"\". Confira a digitação.";return}
+  msg.textContent="";
+  box.innerHTML=b3Linhas(res);
+}
+function buscarB3Local(q){
   q=b3Norm(q).trim();
   if(!b3Itens||q.length<2)return [];
   var comeca=[],contem=[];
@@ -712,16 +710,27 @@ function buscarB3(q){
   });
   return comeca.concat(contem).slice(0,8);
 }
-function renderB3Res(){
-  var box=$("op-b3-res"),msg=$("op-b3-msg"),q=$("op-b3").value;
-  if(b3Norm(q).trim().length<2){box.innerHTML="";return}
-  var res=buscarB3(q);
-  if(!res.length){box.innerHTML="";msg.textContent="Nada encontrado na lista da B3 para \""+$("op-b3").value.trim()+"\".";return}
-  msg.textContent="";
-  box.innerHTML=res.map(function(it){
-    var ja=state.assets.filter(function(a){return a.ticker.toUpperCase()===it[0].toUpperCase()})[0];
-    return '<div class="item" data-b3="'+esc(it[0])+'" data-b3tipo="'+it[2]+'" data-b3nome="'+esc(it[1])+'" style="cursor:pointer"><strong>'+esc(it[0])+"</strong> · "+esc(it[1])+' <span class="peq">· '+CLASSES[it[2]]+(ja?" · já na carteira":"")+"</span></div>";
-  }).join("");
+function buscarB3Servidor(q){
+  var seq=++b3Seq,token=getToken();
+  $("op-b3-msg").textContent="Buscando na B3…";
+  fetch("https://brapi.dev/api/quote/list?search="+encodeURIComponent(q.trim())+"&limit=10&token="+encodeURIComponent(token))
+    .then(function(r){if(!r.ok)throw new Error("http");return r.json()})
+    .then(function(j){
+      if(seq!==b3Seq)return;
+      var arr=(j&&j.stocks)||[];
+      var res=arr.filter(function(x){return x&&x.stock}).map(function(x){return [String(x.stock),String(x.name||""),b3TipoMap(x.type)]});
+      var qn=b3Norm(q).trim();
+      res.sort(function(a,b){
+        var pa=b3Norm(a[0]).indexOf(qn)===0?0:1,pb=b3Norm(b[0]).indexOf(qn)===0?0:1;
+        return pa-pb;
+      });
+      b3Mostra(res.slice(0,8),q.trim());
+    })
+    .catch(function(){
+      if(seq!==b3Seq)return;
+      $("op-b3-res").innerHTML="";
+      $("op-b3-msg").textContent="Não consegui buscar na B3 agora (token ou internet). Você ainda pode adicionar o ativo em Ajustes → Novo ativo.";
+    });
 }
 function usarB3(ticker,tipo,nome){
   var ex=state.assets.filter(function(a){return a.ticker.toUpperCase()===ticker.toUpperCase()})[0];
@@ -733,15 +742,14 @@ function usarB3(ticker,tipo,nome){
   $("op-b3-msg").textContent="✓ "+novo.ticker+" ("+CLASSES[tipo]+") adicionado à carteira e selecionado. O CNPJ você completa depois em Ajustes, se quiser.";
 }
 $("op-b3").addEventListener("input",function(){
-  var msg=$("op-b3-msg");
+  var msg=$("op-b3-msg"),q=$("op-b3").value;
   if(!getToken()){msg.textContent="Para procurar na B3, salve antes o token da brapi.dev na aba Ajustes (é o mesmo das cotações).";return}
+  var qn=b3Norm(q).trim();
+  if(qn.length<2){$("op-b3-res").innerHTML="";msg.textContent=qn.length===1?"Só mais uma letra e eu já busco na B3…":"";return}
+  if(!b3Itens){var cache=b3DoCache();if(cache)b3Itens=cache}
+  if(b3Itens){b3Seq++;b3Mostra(buscarB3Local(q),q.trim());return}
   if(b3Timer)clearTimeout(b3Timer);
-  b3Timer=setTimeout(function(){
-    carregarB3().then(function(){renderB3Res()}).catch(function(){
-      $("op-b3-res").innerHTML="";
-      msg.textContent="Não consegui carregar a lista da B3 agora (token ou internet). Você ainda pode adicionar o ativo em Ajustes → Novo ativo.";
-    });
-  },250);
+  b3Timer=setTimeout(function(){buscarB3Servidor(q)},300);
 });
 $("op-b3-res").addEventListener("click",function(e){
   var el=e.target.closest("[data-b3]");
