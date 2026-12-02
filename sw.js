@@ -1,5 +1,5 @@
 // Minha Declaração de IR — service worker (página: rede primeiro; demais arquivos: cache primeiro)
-var CACHE = "mdi-pwa-v22";
+var CACHE = "mdi-pwa-v23";
 var FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg"];
 
 self.addEventListener("install", function (e) {
@@ -18,6 +18,11 @@ self.addEventListener("activate", function (e) {
 
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
+  // So mexe no que e do proprio app. Dados de fora (brapi, nuvem do
+  // Drive) vao sempre direto pra rede: cachear GET de API congela a
+  // primeira resposta (o autocomplete da B3 repetia a primeira busca
+  // e a leitura da nuvem podia voltar velha). Bug corrigido na v23.
+  if (new URL(e.request.url).origin !== self.location.origin) return;
   var ehPagina = e.request.mode === "navigate" || e.request.url.indexOf("index.html") >= 0 || e.request.url.replace(/\?.*$/, "").slice(-1) === "/";
   if (ehPagina) {
     // Rede primeiro: versão nova entra na hora quando há internet; sem rede, usa o cache.
