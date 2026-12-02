@@ -96,7 +96,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
 <script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){}</script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 19</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 20</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -148,7 +148,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="op-modo-total" style="width:auto"> Lançar por valor total (Tesouro Direto)</label>
   <label>Taxas / custos (R$)</label><input type="number" id="op-taxas" step="0.01" min="0" value="0" inputmode="decimal">
   <button type="submit">Salvar operação</button></form></div>
-  <h2>Operações lançadas</h2><div class="card" id="op-lista"></div>
+  <h2>Operações lançadas</h2><div class="card" style="padding:10px 14px"><input type="search" id="op-busca" placeholder="🔎 Buscar por ativo — ex.: BTHF11" autocomplete="off"></div><div class="card" id="op-lista"></div>
   <h2>Importar movimentação (B3)</h2>
   <div class="card"><p class="peq">No <strong>site do investidor da B3</strong> (investidor.b3.com.br) → Extratos → <strong>Movimentação</strong>, baixe o período desejado. Se o arquivo vier em Excel (.xlsx), abra no Excel ou Numbers e use <strong>"Salvar como CSV"</strong>. Depois selecione o CSV aqui: compras e vendas viram operações; dividendos, JCP e rendimentos viram proventos. Você confere a prévia antes de importar, e itens repetidos são ignorados.</p>
   <input type="file" id="imp-arquivo" accept=".csv,text/csv,text/plain">
@@ -169,7 +169,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <label>Valor bruto (R$)</label><input type="number" id="pv-valor" step="0.01" min="0" required inputmode="decimal">
   <label>IR retido na fonte (R$) — JCP</label><input type="number" id="pv-ir" step="0.01" min="0" value="0" inputmode="decimal">
   <button type="submit">Salvar provento</button></form></div>
-  <h2>Proventos lançados</h2><div class="card" id="pv-lista"></div>
+  <h2>Proventos lançados</h2><div class="card" style="padding:10px 14px"><input type="search" id="pv-busca" placeholder="🔎 Buscar por ativo — ex.: BTHF11" autocomplete="off"></div><div class="card" id="pv-lista"></div>
 </section>
 <!-- DECLARAÇÃO -->
 <section class="tab" id="tab-declaracao">
@@ -208,13 +208,14 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <button id="btn-nv-salvar" type="button">Salvar link e chave</button>
   <button id="btn-nv-enviar" type="button">Enviar backup pra nuvem</button>
   <button id="btn-nv-baixar" type="button" class="sec">Baixar da nuvem e importar</button>
-  <p class="peq" id="nv-status"></p></div>
+  <p class="peq" id="nv-status"></p><p class="peq">🔄 <strong>Sincronização automática:</strong> com link e chave salvos, o app baixa e junta a nuvem ao abrir e envia suas alterações sozinho, em segundos. Os botões acima continuam valendo.</p></div>
   <h2>Backup</h2>
   <div class="card"><p class="peq">Os dados ficam só neste aparelho (localStorage). Exporte o backup de tempos em tempos.</p>
   <button id="btn-exportar" type="button">Exportar backup (JSON)</button>
+  <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 19 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 20 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <nav>
@@ -242,7 +243,8 @@ var state=load();
 function garantirHist(){if(state&&!state.histProventos)state.histProventos=Object.assign({},HIST_PROVENTOS)}
 garantirHist();
 var alocClasseSel=undefined,alocMaiorCache=null,alocPartes=[];
-function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
+function persistLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
+function save(){persistLocal();scheduleAutoSync()}
 /* Tema (claro/escuro): chave separada do estado, não entra no backup */
 var TEMA_KEY="mdi-tema";
 function temaSalvo(){try{return localStorage.getItem(TEMA_KEY)||""}catch(e){return ""}}
@@ -362,7 +364,7 @@ function renderCarteira(){
     $("cart-alocacao").innerHTML=h;
     var linhas=dadosPos.map(function(d){var a=d.a,p=d.p,q=d.q,merc=d.merc,dif=d.dif,id=d.id;
       var selo=(q&&q.source==="brapi")?'<div class="peq">brapi'+(q.time?" · "+esc(q.time):"")+" · "+esc(q.date)+"</div>":"";
-      return "<tr><td>"+esc(a.ticker)+selo+"</td><td>"+num(p.qty)+"</td><td>"+fmt(p.pm)+"</td><td>"+fmt(p.cost)+"</td><td>"+pct(totalCusto?p.cost/totalCusto*100:0)+"</td><td>"+fmt(pbA[id]||0)+"</td><td>"+(merc===null?"—":fmt(merc))+"</td><td>"+(dif===null?"—":'<span class="'+(dif>=0?"pos":"neg")+'">'+fmt(dif)+(p.cost?" ("+pct(dif/p.cost*100)+")":"")+"</span>")+"</td></tr>"});
+      return "<tr><td>"+esc(a.ticker)+selo+"</td><td>"+num(p.qty)+"</td><td>"+fmt(p.pm)+"</td><td>"+fmt(p.cost)+"</td><td>"+pct(totalCusto?p.cost/totalCusto*100:0)+"</td><td>"+fmt(pbA[id]||0)+"</td><td>"+(merc===null?"—":fmt(merc))+"</td><td>"+(dif===null?"—":'<span>'+fmt(dif)+(p.cost?" ("+pct(dif/p.cost*100)+")":"")+"</span>")+"</td></tr>"});
   }
   /* cotações */
   var qids=Object.keys(state.quotes);
@@ -382,11 +384,15 @@ function renderCarteira(){
   for(var i=11;i>=0;i--){var d=new Date(hoje.getFullYear(),hoje.getMonth()-i,1);meses.push({chave:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),rotulo:(d.getMonth()+1)+"/"+d.getFullYear(),fim:new Date(d.getFullYear(),d.getMonth()+1,0).toISOString().slice(0,10)})}
   $("cart-aportes").innerHTML="<table><tr><th>Mês</th><th>Aportes</th><th>Total investido</th></tr>"+meses.map(function(m){var ap=state.operations.filter(function(o){return o.side==="compra"&&o.date.slice(0,7)===m.chave}).reduce(function(s,o){return s+(Number(o.qty)||0)*(Number(o.price)||0)+(Number(o.fees)||0)},0);var pp=computePositions(state.operations,m.fim);var tot=Object.keys(pp).reduce(function(s,id){return s+pp[id].cost},0);return "<tr><td>"+m.rotulo+"</td><td>"+fmt(ap)+"</td><td>"+fmt(tot)+"</td></tr>"}).join("")+"</table>";
 }
+var opBusca="",pvBusca="";
 function renderOps(){
   var pos=posAtual();
   if(!state.operations.length){$("op-lista").innerHTML='<div class="vazio">Nenhuma operação lançada.</div>';return}
   var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
-  var ord=state.operations.slice().sort(function(a,b){return a.date<b.date?1:-1});
+  var ord=state.operations.slice();
+  if(opBusca)ord=ord.filter(function(o){var a=assetById(o.assetId);return a&&a.ticker.toUpperCase().indexOf(opBusca)>=0});
+  if(opBusca&&!ord.length){$("op-lista").innerHTML='<div class="vazio">Nenhuma operação encontrada para <strong>'+esc(opBusca)+"</strong>.</div>";return}
+  ord.sort(function(a,b){return a.date<b.date?1:-1});
   var grupos={};
   ord.forEach(function(o){var ano=o.date.slice(0,4),mes=o.date.slice(0,7);if(!grupos[ano])grupos[ano]={};if(!grupos[ano][mes])grupos[ano][mes]=[];grupos[ano][mes].push(o)});
   function linhaOp(o){var a=assetById(o.assetId);return '<div class="item">'+esc(o.date)+" · "+esc(a?a.ticker:"?")+" · "+(o.side==="compra"?"Compra":"Venda")+" · "+num(o.qty)+" × "+fmt(o.price)+(o.fees?" · taxas "+fmt(o.fees):"")+" = "+fmt((Number(o.qty)||0)*(Number(o.price)||0)+(Number(o.fees)||0))+' <button data-delop="'+o.id+'">apagar</button></div>'}
@@ -404,11 +410,14 @@ function renderOps(){
     });
   });
   $("op-lista").innerHTML=html+
-  Object.keys(pos).filter(function(id){return pos[id].soldQty>0}).map(function(id){return '<p class="peq">Resultado de vendas de '+esc(assetById(id).ticker)+": <strong>"+fmt(pos[id].sellResult)+"</strong></p>"}).join("");
+  Object.keys(pos).filter(function(id){if(!(pos[id].soldQty>0))return false;if(!opBusca)return true;var a=assetById(id);return a&&a.ticker.toUpperCase().indexOf(opBusca)>=0}).map(function(id){return '<p class="peq">Resultado de vendas de '+esc(assetById(id).ticker)+": <strong>"+fmt(pos[id].sellResult)+"</strong></p>"}).join("");
 }
 function renderProvs(){
   if(!state.proceeds.length){$("pv-lista").innerHTML='<div class="vazio">Nenhum provento lançado.</div>';return}
-  $("pv-lista").innerHTML=state.proceeds.slice().sort(function(a,b){return a.date<b.date?1:-1}).map(function(p){var a=assetById(p.assetId);return '<div class="item">'+esc(p.date)+" · "+esc(a?a.ticker:"?")+" · "+PV_TIPOS[p.type]+" · "+fmt(p.value)+(p.ir?" · IR retido "+fmt(p.ir):"")+' <button data-delpv="'+p.id+'">apagar</button></div>'}).join("");
+  var lista=state.proceeds.slice();
+  if(pvBusca)lista=lista.filter(function(p){var a=assetById(p.assetId);return a&&a.ticker.toUpperCase().indexOf(pvBusca)>=0});
+  if(pvBusca&&!lista.length){$("pv-lista").innerHTML='<div class="vazio">Nenhum provento encontrado para <strong>'+esc(pvBusca)+"</strong>.</div>";return}
+  $("pv-lista").innerHTML=lista.sort(function(a,b){return a.date<b.date?1:-1}).map(function(p){var a=assetById(p.assetId);return '<div class="item">'+esc(p.date)+" · "+esc(a?a.ticker:"?")+" · "+PV_TIPOS[p.type]+" · "+fmt(p.value)+(p.ir?" · IR retido "+fmt(p.ir):"")+' <button data-delpv="'+p.id+'">apagar</button></div>'}).join("");
 }
 function discAuto(a,p){if(a.disc)return a.disc;var base={acao:"ações",fii:"cotas de fundo de investimento imobiliário",etf:"cotas de ETF",tesouro:"título público federal"}[a.type];return num(p.qty)+" "+base+" — "+a.ticker+(a.cnpj?" — CNPJ "+a.cnpj:"")}
 function renderDeclaracao(){
@@ -429,6 +438,8 @@ document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("
 (function(){var s=$("dec-ano");for(var y=2023;y<=2027;y++){var o=document.createElement("option");o.value=y;o.textContent=y;if(y===2026)o.selected=true;s.appendChild(o)}s.addEventListener("change",renderDeclaracao)})();
 /* formulários */
 $("op-modo-total").addEventListener("change",function(e){var t=e.target.checked;$("op-total").style.display=t?"block":"none";$("op-normal").style.display=t?"none":"block"});
+$("op-busca").addEventListener("input",function(e){opBusca=e.target.value.trim().toUpperCase();renderOps()});
+$("pv-busca").addEventListener("input",function(e){pvBusca=e.target.value.trim().toUpperCase();renderProvs()});
 $("form-op").addEventListener("submit",function(e){e.preventDefault();var total=$("op-modo-total").checked;var op={id:uid(),date:$("op-data").value,assetId:$("op-ativo").value,side:$("op-lado").value,qty:total?1:(Number($("op-qtd").value)||0),price:total?(Number($("op-valor").value)||0):(Number($("op-preco").value)||0),fees:Number($("op-taxas").value)||0};if(!op.date||op.qty<=0||op.price<=0){alert("Preencha data, quantidade e preço.");return}state.operations.push(op);save();renderAll();e.target.reset();$("op-total").style.display="none";$("op-normal").style.display="block"});
 $("form-prov").addEventListener("submit",function(e){e.preventDefault();var p={id:uid(),date:$("pv-data").value,assetId:$("pv-ativo").value,type:$("pv-tipo").value,value:Number($("pv-valor").value)||0,ir:Number($("pv-ir").value)||0};if(!p.date||p.value<=0){alert("Preencha data e valor.");return}state.proceeds.push(p);save();renderAll();e.target.reset()});
 $("form-cotacao").addEventListener("submit",function(e){e.preventDefault();var id=$("cot-ativo").value;state.quotes[id]={value:Number($("cot-valor").value)||0,date:$("cot-data").value,source:"manual"};registrarSnapshot();save();renderAll()});
@@ -436,9 +447,15 @@ $("aj-ativo").addEventListener("change",syncAjForm);
 $("form-ativo-edit").addEventListener("submit",function(e){e.preventDefault();var a=assetById($("aj-ativo").value);a.cnpj=$("aj-cnpj").value.trim();a.disc=$("aj-disc").value.trim();save();renderAll();alert("Ativo salvo.")});
 $("form-ativo-novo").addEventListener("submit",function(e){e.preventDefault();state.assets.push({id:uid(),ticker:$("nv-ticker").value.trim(),type:$("nv-tipo").value,cnpj:$("nv-cnpj").value.trim(),disc:""});save();renderAll();e.target.reset()});
 document.addEventListener("click",function(e){var t=e.target;
-  if(t.dataset.delop){state.operations=state.operations.filter(function(o){return o.id!==t.dataset.delop});save();renderAll()}
-  if(t.dataset.delpv){state.proceeds=state.proceeds.filter(function(p){return p.id!==t.dataset.delpv});save();renderAll()}
-  if(t.dataset.delquote){delete state.quotes[t.dataset.delquote];save();renderAll()}
+  if(t.dataset.delop){var o=null;state.operations.forEach(function(x){if(x.id===t.dataset.delop)o=x});var ao=o?assetById(o.assetId):null;
+    if(!confirm("Apagar esta operação?\n\n"+(o?((o.side==="compra"?"Compra":"Venda")+" · "+(ao?ao.ticker:"?")+" · "+num(o.qty)+" × "+fmt(o.price)+" · "+o.date):"")+"\n\nÉ a base da sua declaração — não dá pra desfazer."))return;
+    state.operations=state.operations.filter(function(x){return x.id!==t.dataset.delop});save();renderAll()}
+  if(t.dataset.delpv){var pv=null;state.proceeds.forEach(function(x){if(x.id===t.dataset.delpv)pv=x});var ap=pv?assetById(pv.assetId):null;
+    if(!confirm("Apagar este provento?\n\n"+(pv?((ap?ap.ticker:"?")+" · "+(PV_TIPOS[pv.type]||pv.type)+" · "+fmt(pv.value)+" · "+pv.date):"")+"\n\nNão dá pra desfazer."))return;
+    state.proceeds=state.proceeds.filter(function(x){return x.id!==t.dataset.delpv});save();renderAll()}
+  if(t.dataset.delquote){var aq=assetById(t.dataset.delquote);
+    if(!confirm("Apagar a cotação de "+(aq?aq.ticker:"")+"?\n\nSem cotação, o ativo volta a valer pelo custo nos cálculos."))return;
+    delete state.quotes[t.dataset.delquote];save();renderAll()}
   if(t.dataset.copy){var txt=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){t.textContent="Copiado ✓"},function(){})}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");t.textContent="Copiado ✓"}catch(err){}document.body.removeChild(ta)}}
 });
 /* ---- cotações automáticas (brapi.dev) ---- */
@@ -458,6 +475,7 @@ $("btn-nv-enviar").addEventListener("click",function(){
     .then(function(j){
       if(!j||!j.ok)throw new Error(j&&j.error?j.error:"resposta inesperada");
       state.ultimoBackup=new Date().toISOString().slice(0,10);save();renderCarteira();
+      if(j.updatedAt)c.remoteAt=j.updatedAt;
       c.ultimoEnvio=new Date().toLocaleString("pt-BR");nuvemSaveCfg(c);syncNuvemUI();
       alert("Backup enviado pra nuvem ✓ ("+c.ultimoEnvio+").");
     })
@@ -476,12 +494,179 @@ $("btn-nv-baixar").addEventListener("click",function(){
       var quando=j.updatedAt?new Date(j.updatedAt).toLocaleString("pt-BR"):"data desconhecida";
       if(!confirm("Baixar o backup da nuvem ("+quando+")?\n\nIsso SUBSTITUI os dados atuais deste aparelho — igual à importação de arquivo. ("+d.assets.length+" ativos, "+d.operations.length+" operações)")){syncNuvemUI();return}
       state=d;garantirHist();state.ultimoBackup=new Date().toISOString().slice(0,10);save();
+      if(j.updatedAt)c.remoteAt=j.updatedAt;
       c.ultimaBaixa=new Date().toLocaleString("pt-BR");nuvemSaveCfg(c);
       renderAll();syncNuvemUI();
       alert("Backup da nuvem importado ✓");
     })
     .catch(function(e){syncNuvemUI();alert("Não consegui baixar: "+(e&&e.message?e.message:e)+". Confira o link, a chave e a internet.")});
 });
+
+/* ===== Sincronização automática (padrão Salro) =====
+   Ao abrir: baixa a nuvem e junta por id, em silêncio. Mudança local:
+   sobe sozinha com espera de ~4s (e na hora se o app for pro fundo).
+   Antes de postar, relê a nuvem: se está igual ao último visto
+   (remoteAt), posta o local como está — é assim que EXCLUSÕES se
+   propagam; se a nuvem andou, junta primeiro e posta o superconjunto
+   — nunca um backup menor por cima de um maior. O corpo postado é
+   sempre o estado (o "data"), nunca a resposta inteira do GET. */
+var syncPronto=false,syncAplicando=false,syncRodando=false,syncTimer=null;
+function syncConfigurado(){var c=nuvemCfg();return !!(c.url&&c.key)}
+function mesclarLista(local,remota){
+  var byId={},mudou=false;
+  (local||[]).forEach(function(it){if(it&&it.id)byId[it.id]=it});
+  (remota||[]).forEach(function(it){
+    if(!it||!it.id)return;
+    if(!byId[it.id]||JSON.stringify(byId[it.id])!==JSON.stringify(it))mudou=true;
+    byId[it.id]=it;
+  });
+  return {lista:Object.keys(byId).map(function(k){return byId[k]}),mudou:mudou};
+}
+function aplicarEstadoRemoto(d){
+  if(!d||!d.assets||!d.operations)return false;
+  syncAplicando=true;
+  var mudou=false;
+  try{
+    var a=mesclarLista(state.assets,d.assets);if(a.mudou){state.assets=a.lista;mudou=true}
+    var o=mesclarLista(state.operations,d.operations);if(o.mudou){state.operations=o.lista;mudou=true}
+    var pv=mesclarLista(state.proceeds||[],d.proceeds||[]);if(pv.mudou){state.proceeds=pv.lista;mudou=true}
+    var q=state.quotes||{};
+    Object.keys(d.quotes||{}).forEach(function(id){var rq=d.quotes[id];if(!q[id]){q[id]=rq;mudou=true}else if((rq.date||"")>(q[id].date||"")){q[id]=rq;mudou=true}});
+    state.quotes=q;
+    var sn={};(state.snapshots||[]).forEach(function(x){sn[x.mes]=x});
+    (d.snapshots||[]).forEach(function(x){if(!sn[x.mes]||sn[x.mes].mercado!==x.mercado){sn[x.mes]=x;mudou=true}});
+    state.snapshots=Object.keys(sn).sort().map(function(k){return sn[k]});
+    var h=state.histProventos||{};
+    Object.keys(d.histProventos||{}).forEach(function(k){if(h[k]==null){h[k]=d.histProventos[k];mudou=true}});
+    state.histProventos=h;
+    if(mudou)persistLocal();
+  }finally{syncAplicando=false}
+  return mudou;
+}
+function syncPull(){
+  if(!syncConfigurado())return Promise.resolve(false);
+  var c=nuvemCfg();
+  return fetch(nuvemURL(c,"read")).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok||!j.exists||!j.data)return false;
+    var mudou=aplicarEstadoRemoto(j.data);
+    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;nuvemSaveCfg(c2);
+    if(mudou)renderAll();
+    return mudou;
+  }).catch(function(){return false});
+}
+function syncPush(){
+  if(syncRodando||!syncConfigurado())return Promise.resolve(false);
+  syncRodando=true;
+  var c=nuvemCfg();
+  return fetch(nuvemURL(c,"read")).then(function(r){return r.json()}).then(function(j){
+    if(j&&j.ok&&j.exists&&j.data&&String(j.updatedAt||"")!==String(c.remoteAt||"")){
+      if(aplicarEstadoRemoto(j.data))renderAll();
+    }
+    return fetch(nuvemURL(c,"write"),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(state)});
+  }).then(function(r){return r.json()}).then(function(j){
+    syncRodando=false;
+    if(!j||!j.ok)return false;
+    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;c2.ultimoEnvio=new Date().toLocaleString("pt-BR");nuvemSaveCfg(c2);
+    state.ultimoBackup=new Date().toISOString().slice(0,10);persistLocal();syncNuvemUI();
+    return true;
+  }).catch(function(){syncRodando=false;return false});
+}
+function scheduleAutoSync(){
+  if(!syncPronto||syncAplicando||!syncConfigurado())return;
+  if(syncTimer)clearTimeout(syncTimer);
+  syncTimer=setTimeout(function(){syncTimer=null;syncPush()},4000);
+}
+function flushAutoSync(){
+  if(!syncTimer)return;
+  clearTimeout(syncTimer);syncTimer=null;syncPush();
+}
+function syncOnOpen(){
+  if(!syncConfigurado()){syncPronto=true;return}
+  syncPull().then(function(){syncPronto=true},function(){syncPronto=true});
+}
+/* ===== Exportar Excel (.xlsx) — gerado no aparelho, sem biblioteca =====
+   Mesma abordagem da Salro Central: ZIP sem compressão (store) + XML
+   das planilhas. Tudo em R$ (este app não tem ¥). */
+function excelDataIR(){
+  var pos=posAtual();
+  var r2=function(v){return Math.round((Number(v)||0)*100)/100};
+  var linhasPos=[["Ativo","Tipo","Quantidade","Preço médio (R$)","Custo (R$)","Cotação (R$)","Mercado (R$)","Diferença (R$)"]];
+  var totC=0,totM=0,temM=false;
+  state.assets.forEach(function(a){
+    var p=pos[a.id];if(!p||p.qty<=0)return;
+    var q=state.quotes[a.id],merc=null;
+    if(q)merc=a.type==="tesouro"?(Number(q.value)||0):p.qty*(Number(q.value)||0);
+    totC+=p.cost;if(merc!==null){totM+=merc;temM=true}
+    linhasPos.push([a.ticker,CLASSES[a.type],r2(p.qty),r2(p.pm),r2(p.cost),(q&&a.type!=="tesouro")?r2(Number(q.value)||0):"",merc!==null?r2(merc):"",merc!==null?r2(merc-p.cost):""]);
+  });
+  linhasPos.push(["Total","","","",r2(totC),"",temM?r2(totM):"",temM?r2(totM-totC):""]);
+  var linhasOps=[["Data","Ativo","Lado","Quantidade","Preço (R$)","Taxas (R$)","Total (R$)"]];
+  state.operations.slice().sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(o){
+    var a=assetById(o.assetId);
+    linhasOps.push([o.date,a?a.ticker:"?",o.side==="compra"?"Compra":"Venda",r2(o.qty),r2(o.price),r2(o.fees),r2((Number(o.qty)||0)*(Number(o.price)||0)+(Number(o.fees)||0))]);
+  });
+  var linhasPv=[["Data","Ativo","Tipo","Valor (R$)","IR retido (R$)"]];
+  state.proceeds.slice().sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(p){
+    var a=assetById(p.assetId);
+    linhasPv.push([p.date,a?a.ticker:"?",PV_TIPOS[p.type]||p.type,r2(p.value),r2(p.ir)]);
+  });
+  var formal={};state.proceeds.forEach(function(p){var m=p.date.slice(0,7);formal[m]=(formal[m]||0)+(Number(p.value)||0)});
+  var meses={};Object.keys(state.histProventos||{}).forEach(function(k){meses[k]=state.histProventos[k]});
+  Object.keys(formal).forEach(function(k){if(meses[k]==null)meses[k]=formal[k]});
+  var linhasMes=[["Mês","Proventos (R$)"]];
+  Object.keys(meses).sort().forEach(function(k){linhasMes.push([k,r2(meses[k])])});
+  return [{name:"Posições",rows:linhasPos},{name:"Operações",rows:linhasOps},{name:"Proventos",rows:linhasPv},{name:"Proventos por mês",rows:linhasMes}];
+}
+function buildXlsx(sheets){
+  var escX=function(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")};
+  var colRef=function(i){var x="",n=i+1;while(n>0){var r=(n-1)%26;x=String.fromCharCode(65+r)+x;n=Math.floor((n-1)/26)}return x};
+  var sheetXml=function(rows){
+    var body=rows.map(function(row,ri){return '<row r="'+(ri+1)+'">'+row.map(function(cell,ci){
+      var ref=colRef(ci)+(ri+1);
+      if(typeof cell==="number"&&isFinite(cell))return '<c r="'+ref+'"><v>'+cell+'</v></c>';
+      if(cell===""||cell==null)return '<c r="'+ref+'"/>';
+      return '<c r="'+ref+'" t="inlineStr"><is><t xml:space="preserve">'+escX(cell)+'</t></is></c>';
+    }).join("")+"</row>"}).join("");
+    return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>'+body+"</sheetData></worksheet>";
+  };
+  var names=sheets.map(function(x,i){return x.name||("Planilha "+(i+1))});
+  var files=[
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'+names.map(function(n,i){return '<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'}).join("")+"</Types>"},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+    {name:"xl/workbook.xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+names.map(function(n,i){return '<sheet name="'+escX(n)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>'}).join("")+"</sheets></workbook>"},
+    {name:"xl/_rels/workbook.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+names.map(function(n,i){return '<Relationship Id="rId'+(i+1)+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>'}).join("")+"</Relationships>"}
+  ];
+  sheets.forEach(function(x,i){files.push({name:"xl/worksheets/sheet"+(i+1)+".xml",data:sheetXml(x.rows||[])})});
+  var enc=new TextEncoder();
+  var crcTable=buildXlsx._crc;
+  if(!crcTable){crcTable=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);crcTable[n]=c>>>0}buildXlsx._crc=crcTable}
+  var crc32=function(bytes){var c=0xFFFFFFFF;for(var i=0;i<bytes.length;i++)c=crcTable[(c^bytes[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+  var u16=function(v){return [v&0xFF,(v>>>8)&0xFF]};
+  var u32=function(v){return [v&0xFF,(v>>>8)&0xFF,(v>>>16)&0xFF,(v>>>24)&0xFF]};
+  var chunks=[],central=[],offset=0;
+  files.forEach(function(f){
+    var nameB=enc.encode(f.name),dataB=enc.encode(f.data),crc=crc32(dataB);
+    var local=new Uint8Array([].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(dataB.length),u32(dataB.length),u16(nameB.length),u16(0)));
+    chunks.push(local,nameB,dataB);central.push({nameB:nameB,crc:crc,size:dataB.length,offset:offset});
+    offset+=local.length+nameB.length+dataB.length;
+  });
+  var cdSize=0;
+  central.forEach(function(c){
+    var rec=new Uint8Array([].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.size),u32(c.size),u16(c.nameB.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.offset)));
+    chunks.push(rec,c.nameB);cdSize+=rec.length+c.nameB.length;
+  });
+  chunks.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(cdSize),u32(offset),u16(0))));
+  var total=chunks.reduce(function(x,c){return x+c.length},0);
+  var out=new Uint8Array(total),pp=0;
+  chunks.forEach(function(c){out.set(c,pp);pp+=c.length});
+  return out;
+}
+$("btn-excel").addEventListener("click",function(){
+  var bytes=buildXlsx(excelDataIR());
+  var blob=new Blob([bytes],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="minha-declaracao-ir.xlsx";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+});
+
 $("btn-token-salvar").addEventListener("click",function(){var t=$("br-token").value.trim();if(!t){alert("Cole o token da brapi.dev primeiro.");return}setToken(t);syncTokenUI();syncNuvemUI();alert("Token salvo neste aparelho.")});
 $("btn-token-remover").addEventListener("click",function(){setToken("");syncTokenUI();alert("Token removido deste aparelho.")});
 function atualizarCotacoes(){
@@ -586,6 +771,9 @@ var hojeS=new Date().toISOString().slice(0,10);$("op-data").value=hojeS;$("pv-da
 save();renderAll();
 
 
+syncOnOpen();
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushAutoSync()});
+
 /* Pizza (donut) em SVG puro: partes [{rotulo, valor, cor}] */
 function pizzaSVG(partes,titulo,clicavel){
   var total=partes.reduce(function(s,p){return s+(Number(p.valor)||0)},0);
@@ -658,7 +846,7 @@ function barrasPosicao(dados){
   var h='<div style="margin-bottom:8px">';
   dados.forEach(function(d){
     var w=Math.max(1.5,d.valor/max*100);
-    var dif=d.dif===null?"":'<span class="'+(d.dif>=0?"pos":"neg")+'" style="display:inline-block;min-width:52px;text-align:right">'+(d.dif>=0?"+":"")+pct(d.difPct)+"</span>";
+    var dif=d.dif===null?"":'<span style="display:inline-block;min-width:52px;text-align:right">'+(d.dif>=0?"+":"")+pct(d.difPct)+"</span>";
     h+='<div style="display:flex;align-items:center;gap:6px;margin:3px 0"><div style="width:92px;font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden">'+esc(curto(d.ticker))+'</div><div style="flex:1;background:var(--trilha);border-radius:5px;height:14px"><div style="width:'+w.toFixed(1)+'%;background:'+d.cor+';height:14px;border-radius:5px"></div></div><div style="min-width:118px;text-align:right;font-size:12px">'+pct(d.pctCarteira)+" · "+fmt(d.valor)+'</div><div style="min-width:52px;text-align:right;font-size:12px">'+dif+"</div></div>";
   });
   return h+"</div>";
@@ -687,7 +875,7 @@ function posicaoCompacta(dados,pbA,pv12map){
   var h='<p class="peq" style="margin-top:0">Por valor de mercado (sem cotação, pelo custo), na cor da classe. <strong>Toque num ativo</strong> para ver quantidade, PM, custo e proventos.</p>';
   dados.forEach(function(d){
     var w=max?Math.max(1.5,d.valor/max*100):0;
-    var dif=d.dif===null?"":'<span class="'+(d.dif>=0?"pos":"neg")+'">'+(d.dif>=0?"+":"")+pct(d.difPct)+"</span>";
+    var dif=d.dif===null?"":'<span>'+(d.dif>=0?"+":"")+pct(d.difPct)+"</span>";
     h+='<div data-pos="'+d.id+'" style="display:flex;align-items:center;gap:6px;padding:5px 0;cursor:pointer">'
       +'<div style="width:92px;font-weight:600;font-size:11.5px;white-space:nowrap;overflow:hidden">'+esc(curto(d.ticker))+'</div>'
       +'<div style="flex:1;background:var(--trilha);border-radius:5px;height:12px"><div style="width:'+w.toFixed(1)+'%;background:'+d.cor+';height:12px;border-radius:5px"></div></div>'
@@ -698,7 +886,7 @@ function posicaoCompacta(dados,pbA,pv12map){
       +(d.q&&d.q.nome?'<span class="peq">'+esc(d.q.nome)+"</span><br>":"")
       +"Qtd: <strong>"+num(d.p.qty)+"</strong> · PM: <strong>"+fmt(d.p.pm)+"</strong> · Custo: <strong>"+fmt(d.p.cost)+"</strong><br>"
       +"Proventos recebidos: <strong>"+fmt(pbA[d.id]||0)+"</strong>"
-      +(d.merc!==null?" · Mercado: <strong>"+fmt(d.merc)+'</strong> · Dif.: <span class="'+(d.dif>=0?"pos":"neg")+'"><strong>'+fmt(d.dif)+" ("+pct(d.difPct)+")</strong></span>":" · Sem cotação (vale o custo)")
+      +(d.merc!==null?" · Mercado: <strong>"+fmt(d.merc)+'</strong> · Dif.: <span><strong>'+fmt(d.dif)+" ("+pct(d.difPct)+")</strong></span>":" · Sem cotação (vale o custo)")
       +(function(){var pv12=pv12map[d.id]||0;if(!(pv12>0)||!(d.p.qty>0)||d.a.type==="tesouro")return "";
         var dpa=pv12/d.p.qty,teto=dpa/0.06;
         var t="<br>Proventos 12m: <strong>"+fmt(pv12)+"</strong> · DY s/ custo: <strong>"+pct(d.p.cost?pv12/d.p.cost*100:0)+"</strong><br>Dividendo por cota: "+fmt(dpa)+" · <strong>Preço teto (6%): "+fmt(teto)+"</strong>";
