@@ -100,7 +100,7 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
 <script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){}</script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 25</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 26</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -213,14 +213,14 @@ h2[data-ac].fechado .seta{transform:rotate(-90deg)}
   <button id="btn-nv-salvar" type="button">Salvar link e chave</button>
   <button id="btn-nv-enviar" type="button">Enviar backup pra nuvem</button>
   <button id="btn-nv-baixar" type="button" class="sec">Baixar da nuvem e importar</button>
-  <p class="peq" id="nv-status"></p><p class="peq">🔄 <strong>Sincronização automática:</strong> com link e chave salvos, o app baixa e junta a nuvem ao abrir e envia suas alterações sozinho, em segundos. Os botões acima continuam valendo.</p></div>
+  <p class="peq" id="nv-status"></p><p class="peq">🔄 <strong>Sincronização automática:</strong> com link e chave salvos, o app baixa e junta a nuvem ao abrir e toda vez que você volta pra ele; quando você muda algo, envia sozinho em segundos (se falhar, fica “aguardando envio” no topo e tenta de novo ao voltar). Os botões acima continuam valendo.</p></div>
   <h2>Backup</h2>
   <div class="card"><p class="peq">Os dados ficam só neste aparelho (localStorage). Exporte o backup de tempos em tempos.</p>
   <button id="btn-exportar" type="button">Exportar backup (JSON)</button>
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 25 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 26 (instalável). Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <nav>
@@ -484,9 +484,22 @@ function syncTokenUI(){var t=getToken();$("br-token").value=t;$("br-token-status
 var NUVEM_LS="mdi-nuvem";
 function nuvemCfg(){try{return JSON.parse(localStorage.getItem(NUVEM_LS)||"{}")}catch(e){return{}}}
 function nuvemSaveCfg(c){try{localStorage.setItem(NUVEM_LS,JSON.stringify(c))}catch(e){}}
-function syncNuvemUI(){var c=nuvemCfg();if($("nv-link"))$("nv-link").value=c.url||"";if($("nv-chave"))$("nv-chave").value=c.key||"";var st=[];if(c.ultimoEnvio)st.push("Último envio deste aparelho: "+c.ultimoEnvio);if(c.ultimaBaixa)st.push("Última baixa: "+c.ultimaBaixa);if($("nv-status"))$("nv-status").textContent=(c.url&&c.key)?(st.length?st.join(" · "):"Nuvem configurada neste aparelho ✓"):"Nuvem ainda não configurada neste aparelho."}
+var syncEstado=""; /* "", "rodando", "erro" — só pra exibição */
+function syncPendente(){try{return localStorage.getItem("mdi-sync-pendente")==="1"}catch(e){return false}}
+function syncMarcarPendente(v){try{if(v)localStorage.setItem("mdi-sync-pendente","1");else localStorage.removeItem("mdi-sync-pendente")}catch(e){}}
+function syncNuvemUI(){var c=nuvemCfg(),cfg=!!(c.url&&c.key);
+  if($("nv-link")&&document.activeElement!==$("nv-link"))$("nv-link").value=c.url||"";
+  if($("nv-chave")&&document.activeElement!==$("nv-chave"))$("nv-chave").value=c.key||"";
+  var pill=$("sync-pill"),txt;
+  if(!cfg)txt="☁️ nuvem não configurada";
+  else if(syncEstado==="rodando")txt="🔄 sincronizando…";
+  else if(syncPendente())txt=syncEstado==="erro"?"⚠️ aguardando envio — tenta de novo ao voltar":"⏳ aguardando envio…";
+  else txt="☁️ sincronizado"+(c.ultimaSync?" às "+c.ultimaSync:"");
+  if(pill)pill.textContent=txt;
+  var st=[];if(c.ultimoEnvio)st.push("Último envio deste aparelho: "+c.ultimoEnvio);if(c.ultimaBaixa)st.push("Última baixa: "+c.ultimaBaixa);if(syncPendente())st.push("Há alteração aguardando envio");
+  if($("nv-status"))$("nv-status").textContent=cfg?(st.length?st.join(" · "):"Nuvem configurada neste aparelho ✓"):"Nuvem ainda não configurada neste aparelho."}
 function nuvemURL(c,action){return c.url+(c.url.indexOf("?")>=0?"&":"?")+"key="+encodeURIComponent(c.key)+"&action="+action}
-$("btn-nv-salvar").addEventListener("click",function(){var u=$("nv-link").value.trim(),k=$("nv-chave").value.trim();if(u.indexOf("/exec")<0){alert("O link precisa ser o do script, terminando em /exec.");return}if(!k){alert("Cole a chave secreta do script.");return}var c=nuvemCfg();c.url=u;c.key=k;nuvemSaveCfg(c);syncNuvemUI();alert("Nuvem salva neste aparelho.")});
+$("btn-nv-salvar").addEventListener("click",function(){var u=$("nv-link").value.trim(),k=$("nv-chave").value.trim();if(u.indexOf("/exec")<0){alert("O link precisa ser o do script, terminando em /exec.");return}if(!k){alert("Cole a chave secreta do script.");return}var c=nuvemCfg();c.url=u;c.key=k;nuvemSaveCfg(c);syncPronto=true;syncNuvemUI();if(syncPendente())syncPush();else syncPull();alert("Nuvem salva neste aparelho. Sincronizando…")});
 $("btn-nv-enviar").addEventListener("click",function(){
   var c=nuvemCfg();if(!c.url||!c.key){alert("Salve o link e a chave da nuvem primeiro.");return}
   $("nv-status").textContent="Enviando backup pra nuvem…";
@@ -532,24 +545,24 @@ $("btn-nv-baixar").addEventListener("click",function(){
    sempre o estado (o "data"), nunca a resposta inteira do GET. */
 var syncPronto=false,syncAplicando=false,syncRodando=false,syncTimer=null;
 function syncConfigurado(){var c=nuvemCfg();return !!(c.url&&c.key)}
-function mesclarLista(local,remota){
+function mesclarLista(local,remota,localVence){
   var byId={},mudou=false;
   (local||[]).forEach(function(it){if(it&&it.id)byId[it.id]=it});
   (remota||[]).forEach(function(it){
     if(!it||!it.id)return;
-    if(!byId[it.id]||JSON.stringify(byId[it.id])!==JSON.stringify(it))mudou=true;
-    byId[it.id]=it;
+    if(!byId[it.id]){byId[it.id]=it;mudou=true}
+    else if(JSON.stringify(byId[it.id])!==JSON.stringify(it)&&!localVence){byId[it.id]=it;mudou=true}
   });
   return {lista:Object.keys(byId).map(function(k){return byId[k]}),mudou:mudou};
 }
-function aplicarEstadoRemoto(d){
+function aplicarEstadoRemoto(d,localVence){
   if(!d||!d.assets||!d.operations)return false;
   syncAplicando=true;
   var mudou=false;
   try{
-    var a=mesclarLista(state.assets,d.assets);if(a.mudou){state.assets=a.lista;mudou=true}
-    var o=mesclarLista(state.operations,d.operations);if(o.mudou){state.operations=o.lista;mudou=true}
-    var pv=mesclarLista(state.proceeds||[],d.proceeds||[]);if(pv.mudou){state.proceeds=pv.lista;mudou=true}
+    var a=mesclarLista(state.assets,d.assets,localVence);if(a.mudou){state.assets=a.lista;mudou=true}
+    var o=mesclarLista(state.operations,d.operations,localVence);if(o.mudou){state.operations=o.lista;mudou=true}
+    var pv=mesclarLista(state.proceeds||[],d.proceeds||[],localVence);if(pv.mudou){state.proceeds=pv.lista;mudou=true}
     var q=state.quotes||{};
     Object.keys(d.quotes||{}).forEach(function(id){var rq=d.quotes[id];if(!q[id]){q[id]=rq;mudou=true}else if((rq.date||"")>(q[id].date||"")){q[id]=rq;mudou=true}});
     state.quotes=q;
@@ -559,40 +572,53 @@ function aplicarEstadoRemoto(d){
     var h=state.histProventos||{};
     Object.keys(d.histProventos||{}).forEach(function(k){if(h[k]==null){h[k]=d.histProventos[k];mudou=true}});
     state.histProventos=h;
+    /* campos avulsos: só preenche o que falta aqui (nunca apaga o local) */
+    if(state.metaRenda==null&&d.metaRenda!=null){state.metaRenda=d.metaRenda;mudou=true}
+    if(!state.rebalance&&d.rebalance){state.rebalance=d.rebalance;mudou=true}
+    if(d.fechamento&&d.fechamento.itens){if(!state.fechamento)state.fechamento={itens:{}};Object.keys(d.fechamento.itens).forEach(function(k){if(!(k in state.fechamento.itens)){state.fechamento.itens[k]=d.fechamento.itens[k];mudou=true}})}
     if(mudou)persistLocal();
   }finally{syncAplicando=false}
   return mudou;
 }
+var syncUltimaPuxada=0;
 function syncPull(){
-  if(!syncConfigurado())return Promise.resolve(false);
+  if(!syncConfigurado()||syncRodando)return Promise.resolve(false);
+  if(syncPendente())return syncPush(); /* tem algo novo aqui: envia (juntando antes) */
+  syncRodando=true;syncEstado="rodando";syncNuvemUI();
   var c=nuvemCfg();
   return fetch(nuvemURL(c,"read")).then(function(r){return r.json()}).then(function(j){
-    if(!j||!j.ok||!j.exists||!j.data)return false;
-    var mudou=aplicarEstadoRemoto(j.data);
-    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;nuvemSaveCfg(c2);
+    syncRodando=false;syncEstado="";syncUltimaPuxada=Date.now();
+    if(!j||!j.ok||!j.exists||!j.data){syncNuvemUI();return false}
+    var mudou=aplicarEstadoRemoto(j.data,false);
+    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;c2.ultimaSync=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});nuvemSaveCfg(c2);
     if(mudou)renderAll();
+    syncNuvemUI();
     return mudou;
-  }).catch(function(){return false});
+  }).catch(function(){syncRodando=false;syncEstado="erro";syncNuvemUI();return false});
 }
 function syncPush(){
-  if(syncRodando||!syncConfigurado())return Promise.resolve(false);
-  syncRodando=true;
+  if(!syncConfigurado())return Promise.resolve(false);
+  if(syncRodando){scheduleAutoSync();return Promise.resolve(false)}
+  syncRodando=true;syncEstado="rodando";syncNuvemUI();
   var c=nuvemCfg();
   return fetch(nuvemURL(c,"read")).then(function(r){return r.json()}).then(function(j){
     if(j&&j.ok&&j.exists&&j.data&&String(j.updatedAt||"")!==String(c.remoteAt||"")){
-      if(aplicarEstadoRemoto(j.data))renderAll();
+      if(aplicarEstadoRemoto(j.data,true))renderAll();
     }
     return fetch(nuvemURL(c,"write"),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(state)});
   }).then(function(r){return r.json()}).then(function(j){
     syncRodando=false;
-    if(!j||!j.ok)return false;
-    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;c2.ultimoEnvio=new Date().toLocaleString("pt-BR");nuvemSaveCfg(c2);
+    if(!j||!j.ok){syncEstado="erro";syncNuvemUI();return false}
+    syncEstado="";syncMarcarPendente(false);
+    var c2=nuvemCfg();if(j.updatedAt)c2.remoteAt=j.updatedAt;c2.ultimoEnvio=new Date().toLocaleString("pt-BR");c2.ultimaSync=new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});nuvemSaveCfg(c2);
     state.ultimoBackup=new Date().toISOString().slice(0,10);persistLocal();syncNuvemUI();
     return true;
-  }).catch(function(){syncRodando=false;return false});
+  }).catch(function(){syncRodando=false;syncEstado="erro";syncNuvemUI();return false});
 }
 function scheduleAutoSync(){
-  if(!syncPronto||syncAplicando||!syncConfigurado())return;
+  if(syncAplicando||!syncConfigurado())return;
+  syncMarcarPendente(true);syncNuvemUI();
+  if(!syncPronto)return; /* syncOnOpen envia depois de puxar */
   if(syncTimer)clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){syncTimer=null;syncPush()},4000);
 }
@@ -601,8 +627,17 @@ function flushAutoSync(){
   clearTimeout(syncTimer);syncTimer=null;syncPush();
 }
 function syncOnOpen(){
+  syncNuvemUI();
   if(!syncConfigurado()){syncPronto=true;return}
-  syncPull().then(function(){syncPronto=true},function(){syncPronto=true});
+  var fim=function(){syncPronto=true;if(syncPendente())scheduleAutoSync()};
+  if(syncPendente()){syncPronto=true;scheduleAutoSync();return}
+  syncPull().then(fim,fim);
+}
+function syncAoVoltar(){
+  if(!syncPronto||!syncConfigurado())return;
+  if(syncPendente()){syncPush();return}
+  if(Date.now()-syncUltimaPuxada<15000)return;
+  syncPull();
 }
 /* ===== Exportar Excel (.xlsx) — gerado no aparelho, sem biblioteca =====
    Mesma abordagem da Salro Central: ZIP sem compressão (store) + XML
@@ -906,16 +941,17 @@ $("cart-alocacao").addEventListener("click",function(e){
 initAcordeon();
 $("btn-cmp").addEventListener("click",compararAtivos);
 registrarSnapshot();
-syncTokenUI();
+syncTokenUI();syncNuvemUI();
 $("btn-exportar").addEventListener("click",function(){state.ultimoBackup=new Date().toISOString().slice(0,10);save();renderCarteira();var blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="minha-declaracao-ir-backup.json";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)});
 $("inp-importar").addEventListener("change",function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{var s=JSON.parse(r.result);if(!s.assets||!s.operations)throw new Error("formato");state=s;garantirHist();state.ultimoBackup=new Date().toISOString().slice(0,10);save();renderAll();alert("Backup importado.")}catch(err){alert("Arquivo inválido.")}};r.readAsText(f)});
 var hojeS=new Date().toISOString().slice(0,10);$("op-data").value=hojeS;$("pv-data").value=hojeS;$("cot-data").value=hojeS;
-save();renderAll();
+persistLocal();renderAll(); /* abertura não é mudança: não marca pendente, então o syncOnOpen puxa */
 
 
 syncOnOpen();
 cotAutoTalvez();
-document.addEventListener("visibilitychange",function(){if(document.hidden)flushAutoSync();else cotAutoTalvez()});
+document.addEventListener("visibilitychange",function(){if(document.hidden)flushAutoSync();else{syncAoVoltar();cotAutoTalvez()}});
+window.addEventListener("focus",syncAoVoltar);
 
 /* Pizza (donut) em SVG puro: partes [{rotulo, valor, cor}] */
 function pizzaSVG(partes,titulo,clicavel){
