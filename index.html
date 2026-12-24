@@ -145,9 +145,9 @@ html[data-tema="escuro"] .fab-menu button{background:#1B2A4A;color:#F7F3EA}
 .rodape-fecha .versao{margin:8px 0 0;font-size:12px;color:rgba(247,243,234,.62)}
 @media (prefers-reduced-motion: reduce){section.tab.ativa,.painel,.decisao{animation:none}.barra i,.toast,button,input,select,textarea{transition:none}}
 </style>
-<script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){}</script>
+<script>try{var _t=localStorage.getItem("mdi-tema");if(!_t)_t=(window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches)?"escuro":"claro";document.documentElement.dataset.tema=_t}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}</script>
 <!-- salro-olho-valores:inicio -->
-<script>try{if(localStorage.getItem('salro-valores-ocultos')==='1')document.documentElement.classList.add('salro-ocultando-inicio')}catch(e){}</script>
+<script>try{if(localStorage.getItem('salro-valores-ocultos')==='1')document.documentElement.classList.add('salro-ocultando-inicio')}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}</script>
 <style>
 html.salro-ocultando-inicio body{opacity:0}
 .salro-eye-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:8px 11px;border-radius:999px;border:1px solid rgba(127,127,127,.5);background:rgba(255,255,255,.94);color:#091835;font:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;flex:none}
@@ -166,7 +166,7 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
 <script src="gate.js"></script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 30</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 31</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -328,13 +328,13 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 30. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 31. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <footer class="rodape-fecha">
   <div class="isotipo" aria-hidden="true">✦</div>
   <p class="frase">Valorizando cada momento.</p>
-  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 30</p>
+  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 31</p>
 </footer>
 <div class="fab-wrap">
   <div class="fab-menu" id="fab-menu" role="menu" aria-label="Lançar" hidden>
@@ -365,26 +365,26 @@ var HIST_PROVENTOS={}; /* instalação nova começa sem histórico; quem já usa
 /* Historico mensal de proventos (2021-2026, do historico completo dele): camada SO de graficos/medias/totais - nunca entra nos blocos da DIRPF */
 function uid(){return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
 function seedState(){return {assets:SEED.map(function(s,i){return {id:"a"+(i+1),ticker:s[0],type:s[1],cnpj:"",disc:""}}),operations:[],proceeds:[],quotes:{},histProventos:Object.assign({},HIST_PROVENTOS)}}
-function load(){try{var r=localStorage.getItem(LS_KEY);if(r){var s=JSON.parse(r);if(s&&s.assets)return s}}catch(e){}return seedState()}
+function load(){try{var r=localStorage.getItem(LS_KEY);if(r){var s=JSON.parse(r);if(s&&s.assets)return s}}catch(e){/* dado guardado inválido: segue com o padrão seguro */}return seedState()}
 var state=load();
 function garantirHist(){if(state&&!state.histProventos)state.histProventos=Object.assign({},HIST_PROVENTOS)}
 garantirHist();
 var alocClasseSel=null,alocMaiorCache=null,alocPartes=[]; /* null = nenhuma classe aberta (Carteira enxuta) */
-function persistLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){}}
+function persistLocal(){try{localStorage.setItem(LS_KEY,JSON.stringify(state))}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}}
 function save(){persistLocal();scheduleAutoSync()}
 /* Tema (claro/escuro): chave separada do estado, não entra no backup */
 var TEMA_KEY="mdi-tema";
 function temaSalvo(){try{return localStorage.getItem(TEMA_KEY)||""}catch(e){return ""}}
 function aplicarTema(t){
   document.documentElement.dataset.tema=t;
-  try{localStorage.setItem(TEMA_KEY,t)}catch(e){}
+  try{localStorage.setItem(TEMA_KEY,t)}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   var b=$("btn-tema");if(b)b.textContent=(t==="escuro")?"☀️":"🌙";
   var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="escuro"?"#091835":"#091835");
 }
 /* Token da brapi.dev: chave SEPARADA do estado (mdi-v1), então nunca entra no export de backup */
 var TOKEN_KEY="mdi-brapi-token";
 function getToken(){try{return localStorage.getItem(TOKEN_KEY)||""}catch(e){return ""}}
-function setToken(t){try{if(t)localStorage.setItem(TOKEN_KEY,t);else localStorage.removeItem(TOKEN_KEY)}catch(e){}}
+function setToken(t){try{if(t)localStorage.setItem(TOKEN_KEY,t);else localStorage.removeItem(TOKEN_KEY)}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}}
 /* Parse puro da resposta da brapi: devolve aplicadas [{symbol,price,time}] e faltantes [ticker] */
 function parseBrapiQuotes(json,wanted){
   var res={aplicadas:[],faltantes:[]};
@@ -418,7 +418,7 @@ function aplicarCotacoesBrapi(aplicadas){
     state.quotes[asset.id]={value:a.price,date:st.date,time:st.hhmm,source:"brapi",nome:(a.nome||prevQ.nome||"")};
     n++;
   });
-  if(n>0){try{localStorage.setItem("mdi-cot-auto",String(Date.now()))}catch(e){}}
+  if(n>0){try{localStorage.setItem("mdi-cot-auto",String(Date.now()))}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}}
   return n;
 }
 function fmt(v){return (Number(v)||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
@@ -512,7 +512,7 @@ var CICLO_INICIO_KEY="mdi-cycleStartDay",CICLO_FECH_KEY="mdi-cycleCloseDay";
 function cicloFechamento(){try{var n=parseInt(localStorage.getItem(CICLO_FECH_KEY),10);return (n>=1&&n<=31)?n:null}catch(e){return null}}
 function cicloInicioParaFechamento(D){return D>=31?1:D+1}
 function cicloFechamentoParaInicio(S){return S<=1?31:S-1}
-function cicloInicio(){var D=cicloFechamento();if(!D)return null;try{var n=parseInt(localStorage.getItem(CICLO_INICIO_KEY),10);if(n>=1&&n<=31&&cicloFechamentoParaInicio(n)===D)return n}catch(e){}return cicloInicioParaFechamento(D)}
+function cicloInicio(){var D=cicloFechamento();if(!D)return null;try{var n=parseInt(localStorage.getItem(CICLO_INICIO_KEY),10);if(n>=1&&n<=31&&cicloFechamentoParaInicio(n)===D)return n}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}return cicloInicioParaFechamento(D)}
 function ultimoDiaMes(y,m){return new Date(y,m+1,0).getDate()}
 function cicloDiaFechamento(y,m,D){return Math.min(D,ultimoDiaMes(y,m))}
 function periodoChaveDe(iso,D){
@@ -581,13 +581,13 @@ function salvarCiclo(){
     if(st){st.dataset.aviso="1";st.innerHTML="⚠️ Dia inválido: digite início e fechamento de <strong>1 a 31</strong> (o início é o dia seguinte ao fechamento). Nada foi salvo."}
     return;
   }
-  try{localStorage.setItem(CICLO_INICIO_KEY,String(S));localStorage.setItem(CICLO_FECH_KEY,String(D))}catch(e){}
+  try{localStorage.setItem(CICLO_INICIO_KEY,String(S));localStorage.setItem(CICLO_FECH_KEY,String(D))}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   if(st)delete st.dataset.aviso;
   renderAll();
   mostrarToast("✔️ Ciclo salvo: começa dia "+S+", fecha dia "+D+". Período de agora: "+periodoAtualRotulo()+".");
 }
 function usarCalendarioCiclo(){
-  try{localStorage.removeItem(CICLO_INICIO_KEY);localStorage.removeItem(CICLO_FECH_KEY)}catch(e){}
+  try{localStorage.removeItem(CICLO_INICIO_KEY);localStorage.removeItem(CICLO_FECH_KEY)}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   var st=$("ciclo-status");if(st)delete st.dataset.aviso;
   var ini=$("ciclo-inicio"),fech=$("ciclo-fechamento");if(ini)ini.value="";if(fech)fech.value="";
   renderAll();
@@ -832,9 +832,9 @@ function hojeISO(){return new Date().toISOString().slice(0,10)}
     var b=e.target&&e.target.closest?e.target.closest("[data-fab]"):null;if(!b)return;
     fecharMenu();
     var acao=b.getAttribute("data-fab");
-    if(acao==="operacao"){irParaAba("operacoes");if(!$("op-data").value)$("op-data").value=hojeISO();try{$("op-data").focus()}catch(err){}}
-    else if(acao==="provento"){irParaAba("proventos");if(!$("pv-data").value)$("pv-data").value=hojeISO();try{$("pv-data").focus()}catch(err){}}
-    else if(acao==="b3"){irParaAba("operacoes");try{$("imp-titulo").scrollIntoView({block:"start"})}catch(err){}try{$("imp-arquivo").focus()}catch(err){}}
+    if(acao==="operacao"){irParaAba("operacoes");if(!$("op-data").value)$("op-data").value=hojeISO();try{$("op-data").focus()}catch(err){/* erro opcional ignorado de propósito: o fluxo principal segue */}}
+    else if(acao==="provento"){irParaAba("proventos");if(!$("pv-data").value)$("pv-data").value=hojeISO();try{$("pv-data").focus()}catch(err){/* erro opcional ignorado de propósito: o fluxo principal segue */}}
+    else if(acao==="b3"){irParaAba("operacoes");try{$("imp-titulo").scrollIntoView({block:"start"})}catch(err){/* erro opcional ignorado de propósito: o fluxo principal segue */}try{$("imp-arquivo").focus()}catch(err){/* erro opcional ignorado de propósito: o fluxo principal segue */}}
   });
 })();
 /* anos da declaração */
@@ -874,17 +874,17 @@ document.addEventListener("click",function(e){var t=e.target;
   if(t.dataset.delquote){var aq=assetById(t.dataset.delquote);
     if(!confirm("Apagar a cotação de "+(aq?aq.ticker:"")+"?\n\nSem cotação, o ativo volta a valer pelo custo nos cálculos."))return;
     delete state.quotes[t.dataset.delquote];save();renderAll()}
-  if(t.dataset.copy){var txt=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){t.textContent="Copiado ✓"},function(){})}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");t.textContent="Copiado ✓"}catch(err){}document.body.removeChild(ta)}}
+  if(t.dataset.copy){var txt=t.dataset.copy;if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){t.textContent="Copiado ✓"},function(){})}else{var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");t.textContent="Copiado ✓"}catch(err){/* rede/resposta falhou: segue com o que já está na tela */}document.body.removeChild(ta)}}
 });
 /* ---- cotações automáticas (brapi.dev) ---- */
 function syncTokenUI(){var t=getToken();$("br-token").value=t;$("br-token-status").textContent=t?"Token salvo neste aparelho ✓ (ele não entra no backup exportado).":"Nenhum token salvo. Sem token, o app segue 100% manual."}
 /* ===== Nuvem (Google Drive via Apps Script) — config fora do estado/backup ===== */
 var NUVEM_LS="mdi-nuvem";
 function nuvemCfg(){try{return JSON.parse(localStorage.getItem(NUVEM_LS)||"{}")}catch(e){return{}}}
-function nuvemSaveCfg(c){try{localStorage.setItem(NUVEM_LS,JSON.stringify(c))}catch(e){}}
+function nuvemSaveCfg(c){try{localStorage.setItem(NUVEM_LS,JSON.stringify(c))}catch(e){/* dado guardado inválido: segue com o padrão seguro */}}
 var syncEstado=""; /* "", "rodando", "erro" — só pra exibição */
 function syncPendente(){try{return localStorage.getItem("mdi-sync-pendente")==="1"}catch(e){return false}}
-function syncMarcarPendente(v){try{if(v)localStorage.setItem("mdi-sync-pendente","1");else localStorage.removeItem("mdi-sync-pendente")}catch(e){}}
+function syncMarcarPendente(v){try{if(v)localStorage.setItem("mdi-sync-pendente","1");else localStorage.removeItem("mdi-sync-pendente")}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}}
 function syncNuvemUI(){var c=nuvemCfg(),cfg=!!(c.url&&c.key);
   if($("nv-link")&&document.activeElement!==$("nv-link"))$("nv-link").value=c.url||"";
   if($("nv-chave")&&document.activeElement!==$("nv-chave"))$("nv-chave").value=c.key||"";
@@ -1151,7 +1151,7 @@ function b3TipoMap(t){if(t==="fund")return "fii";if(t==="etf")return "etf";retur
 function b3DoCache(){
   try{var c=JSON.parse(localStorage.getItem(B3_LS)||"null");
     if(c&&c.itens&&c.itens.length&&(Date.now()-c.quando)<7*24*3600*1000)return c.itens;
-  }catch(e){}
+  }catch(e){/* dado guardado inválido: segue com o padrão seguro */}
   return null;
 }
 function b3Norm(x){return String(x||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
@@ -1274,7 +1274,7 @@ var cotAutoFeito=false;
 function cotAutoTalvez(){
   if(cotAutoFeito)return;
   var token=getToken();if(!token)return;
-  var ultima=0;try{ultima=Number(localStorage.getItem("mdi-cot-auto")||0)}catch(e){}
+  var ultima=0;try{ultima=Number(localStorage.getItem("mdi-cot-auto")||0)}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
   if(ultima&&Date.now()-ultima<6*3600*1000)return;
   var pos=posAtual();
   var alvo=state.assets.filter(function(a){return a.type!=="tesouro"&&pos[a.id]&&pos[a.id].qty>0});
@@ -1461,7 +1461,7 @@ function abrirPainel(k,forcar){
   var painel=document.querySelector('[data-painel="'+k+'"]');if(!painel)return;
   var jaAberto=!painel.hidden;
   fecharPaineis(jaAberto&&!forcar?null:k);
-  if(!(jaAberto&&!forcar)){try{painel.scrollIntoView({block:"start"})}catch(e){}}
+  if(!(jaAberto&&!forcar)){try{painel.scrollIntoView({block:"start"})}catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}}
 }
 function abrirSecao(k){abrirPainel(k,true)}
 function initJanelinhas(){
@@ -1472,7 +1472,7 @@ function initJanelinhas(){
   $("tab-carteira").addEventListener("click",function(e){
     if(e.target&&e.target.id==="btn-decisao-adiar"){
       var amanha=new Date();amanha.setDate(amanha.getDate()+1);
-      try{localStorage.setItem(DECISAO_KEY,dataLocalISO(amanha))}catch(err){}
+      try{localStorage.setItem(DECISAO_KEY,dataLocalISO(amanha))}catch(err){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
       renderCarteira();mostrarToast("Combinado — lembro amanhã. 👍");return;
     }
     if(e.target&&e.target.id==="btn-decisao-ver"){
@@ -1480,7 +1480,7 @@ function initJanelinhas(){
     }
     if(e.target&&e.target.closest&&e.target.closest("[data-voltar]")){
       fecharPaineis(null);
-      try{$("cart-janelinhas").scrollIntoView({block:"start"})}catch(err){}
+      try{$("cart-janelinhas").scrollIntoView({block:"start"})}catch(err){/* erro opcional ignorado de propósito: o fluxo principal segue */}
     }
   });
   /* classes: toca, abre os ativos dela; resolve, volta */
@@ -1546,7 +1546,7 @@ function escolherClasse(k){
   alocClasseSel=(alocClasseSel===k)?null:k;
   if(alocClasseSel)fecharPaineis(null); /* uma coisa aberta por vez */
   renderCarteira();
-  if(alocClasseSel){var el=$("aloc-ativos");if(el){try{el.scrollIntoView({block:"start"})}catch(e){}}}
+  if(alocClasseSel){var el=$("aloc-ativos");if(el){try{el.scrollIntoView({block:"start"})}catch(e){/* erro opcional ignorado de propósito: o fluxo principal segue */}}}
 }
 
 function renderProx(){
@@ -2071,7 +2071,7 @@ function analisarRebalanceamento(){
 ["reb-aporte","reb-t-acao","reb-t-fii","reb-t-etf","reb-t-tesouro"].forEach(function(id){$(id).addEventListener("change",rebSalvar)});
 $("btn-reb").addEventListener("click",analisarRebalanceamento);
 syncRebForm();
-if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){/* sem service worker: o app segue online do mesmo jeito */})})}
 </script>
 <!-- salro-olho-valores:inicio -->
 <script>
@@ -2079,7 +2079,7 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 'use strict';
 var KEY='salro-valores-ocultos';
 var hidden=false;
-try{hidden=localStorage.getItem(KEY)==='1'}catch(e){}
+try{hidden=localStorage.getItem(KEY)==='1'}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}
 var originals=new WeakMap(), attrOriginals=new WeakMap();
 var HAS=/[0-9\uFF10-\uFF19]/, DIGITS=/[0-9\uFF10-\uFF19]/g;
 function maskText(s){return s.replace(DIGITS,'\u2022')}
@@ -2160,7 +2160,7 @@ function apply(){
 }
 function setHidden(next,save){
   hidden=!!next;
-  if(save!==false){try{localStorage.setItem(KEY,hidden?'1':'0')}catch(e){}}
+  if(save!==false){try{localStorage.setItem(KEY,hidden?'1':'0')}catch(e){/* armazenamento do aparelho indisponível: segue sem travar a tela */}}
   apply();
 }
 btn.addEventListener('click',function(){setHidden(!hidden);});
