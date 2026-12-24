@@ -166,7 +166,7 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
 <script src="gate.js"></script>
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 31</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 32</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -328,13 +328,13 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 31. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 32. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <footer class="rodape-fecha">
   <div class="isotipo" aria-hidden="true">✦</div>
   <p class="frase">Valorizando cada momento.</p>
-  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 31</p>
+  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 32</p>
 </footer>
 <div class="fab-wrap">
   <div class="fab-menu" id="fab-menu" role="menu" aria-label="Lançar" hidden>
@@ -509,6 +509,16 @@ function decisaoAdiadaAte(){try{return localStorage.getItem(DECISAO_KEY)||""}cat
    (total mensal sem dia, não dá para repartir) e fotos de mercado da
    evolução (salvas por mês do calendário). */
 var CICLO_INICIO_KEY="mdi-cycleStartDay",CICLO_FECH_KEY="mdi-cycleCloseDay";
+/* Correção única v32: o holerite fecha dia 15 (paga dia 25), então o
+   ciclo verdadeiro é 16→15. Quem estava com fechamento 25 (26→25) é
+   corrigido uma única vez, antes da leitura do ciclo; a flag impede
+   repetir — quem fecha 25 de verdade pode voltar nos Ajustes e fica.
+   Nenhum lançamento é apagado nem movido, só muda o período somado. */
+(function(){try{
+  if(localStorage.getItem("mdi-cycleFix1615"))return;
+  if(localStorage.getItem(CICLO_FECH_KEY)==="25"){localStorage.setItem(CICLO_FECH_KEY,"15");localStorage.setItem(CICLO_INICIO_KEY,"16")}
+  localStorage.setItem("mdi-cycleFix1615","1");
+}catch(e){/* armazenamento do aparelho indisponível: tenta de novo na próxima abertura, sem travar a tela */}})();
 function cicloFechamento(){try{var n=parseInt(localStorage.getItem(CICLO_FECH_KEY),10);return (n>=1&&n<=31)?n:null}catch(e){return null}}
 function cicloInicioParaFechamento(D){return D>=31?1:D+1}
 function cicloFechamentoParaInicio(S){return S<=1?31:S-1}

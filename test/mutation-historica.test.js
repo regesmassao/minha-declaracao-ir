@@ -233,8 +233,8 @@ test('IR parseNumBR: formato brasileiro não vira outro número', () => {
   assert.equal(sandbox.parseNumBR(',5'), 0.5);
 });
 
-test('IR fonte: versão 31 exibida e Excel da meta usa a meta do usuário', () => {
-  assert.match(html, /versão 31/);
+test('IR fonte: versão 32 exibida e Excel da meta usa a meta do usuário', () => {
+  assert.match(html, /versão 32/);
   assert.ok(html.includes('pctX(atualMeta,metaObjX)'), 'Excel % fora da meta dele');
   assert.ok(html.includes('Math.max(0,metaObjX-atualMeta)'), 'Excel falta fora da meta dele');
   assert.ok(html.includes('id="meta-objetivo"'), 'campo de editar a meta sumiu');
