@@ -165,7 +165,7 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
 <!-- salro-olho-valores:fim-head -->
 </head>
 <body>
-<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 28</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
+<header><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><h1><span class="wm-spark">✦</span>Minha Declaração de IR</h1><p>Preço médio, proventos e blocos da DIRPF — dados só neste aparelho</p><p class="ver-pill">✦ versão 29</p> <p class="ver-pill" id="sync-pill" role="status">☁️ …</p></div><button id="btn-tema" type="button" aria-label="Alternar modo escuro">🌙</button></div></header>
 <div class="aviso">⚠️ Ferramenta de organização: ela <strong>não substitui</strong> o informe de rendimentos da corretora nem a revisão anual das regras e campos da Receita Federal. Você revisa, confirma e envia.</div>
 <main>
 <!-- CARTEIRA -->
@@ -327,13 +327,13 @@ body.salro-valores-ocultos img:not(header img){filter:blur(12px)}
   <button id="btn-excel" type="button" class="sec">📊 Exportar Excel (.xlsx)</button>
   <label>Importar backup (JSON)</label><input type="file" id="inp-importar" accept=".json,application/json">
   </div>
-  <div class="card"><p class="peq">Minha Declaração de IR — versão 28. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
+  <div class="card"><p class="peq">Minha Declaração de IR — versão 29. Sem sincronização com corretora/B3: as operações são lançadas por você; as cotações automáticas, quando ativadas, vêm da brapi.dev. Valores sempre em R$.</p></div>
 </section>
 </main>
 <footer class="rodape-fecha">
   <div class="isotipo" aria-hidden="true">✦</div>
   <p class="frase">Valorizando cada momento.</p>
-  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 28</p>
+  <p class="versao" data-salro-nao-ocultar>Meu IR · versão 29</p>
 </footer>
 <div class="fab-wrap">
   <div class="fab-menu" id="fab-menu" role="menu" aria-label="Lançar" hidden>
@@ -449,27 +449,32 @@ function fillSelect(sel,assets){sel.innerHTML=assets.map(function(a){return '<op
 function renderSelects(){["op-ativo","pv-ativo","cot-ativo","aj-ativo"].forEach(function(id){fillSelect($(id),state.assets)});syncAjForm();}
 function syncAjForm(){var a=assetById($("aj-ativo").value);if(!a)return;$("aj-cnpj").value=a.cnpj||"";$("aj-disc").value=a.disc||""}
 function posAtual(){return computePositions(state.operations,null)}
-/* Meta R$ 2 milhões: valor atual MANUAL do usuário (state.meta2mAtual),
-   nenhum valor de carteira embutido no código. % = atual / 2.000.000. */
-var META_2M=2000000;
+/* Meta de liberdade EDITÁVEL pelo usuário (v29): state.metaObjetivo,
+   padrão R$ 2.000.000 só como exemplo inicial. Valor atual também é
+   manual (state.meta2mAtual). % = atual / meta do usuário. */
+function metaObjetivo(){var v=Number(state.metaObjetivo);return (isFinite(v)&&v>0)?v:2000000}
 function renderMeta2M(totMerc,semCot){
   var el=$("cart-meta2m");if(!el)return;
   var atual=(state.meta2mAtual==null||state.meta2mAtual==="")?null:Number(state.meta2mAtual);
   var temAtual=(atual!==null&&isFinite(atual)&&atual>=0);
-  var pcCarteira=formatarPorcento(totMerc,META_2M);
-  var h='<div class="meta-topo"><span class="titulo">🎯 Meta de R$ 2 milhões</span>'
-    +(temAtual?'<span class="meta-pct">'+formatarPorcento(atual,META_2M)+'</span>':"")+'</div>';
+  var META=metaObjetivo();
+  var pcCarteira=formatarPorcento(totMerc,META);
+  var h='<div class="meta-topo"><span class="titulo">🎯 Sua meta: '+fmt(META)+'</span>'
+    +(temAtual?'<span class="meta-pct">'+formatarPorcento(atual,META)+'</span>':"")+'</div>';
   if(temAtual){
-    var falta=Math.max(0,META_2M-atual);
-    h+='<p style="margin:8px 0 6px"><strong style="font-size:20px">'+fmt(atual)+'</strong> <span class="peq">guardados · '+formatarPorcento(atual,META_2M)+' da meta de R$ 2.000.000,00</span></p>'
-      +'<div class="barra" role="progressbar" aria-label="Progresso da meta de 2 milhões" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,atual/META_2M*100).toFixed(1)+'"><i style="width:'+Math.min(100,atual/META_2M*100)+'%"></i></div>'
+    var falta=Math.max(0,META-atual);
+    h+='<p style="margin:8px 0 6px"><strong style="font-size:20px">'+fmt(atual)+'</strong> <span class="peq">guardados · '+formatarPorcento(atual,META)+' da sua meta de '+fmt(META)+'</span></p>'
+      +'<div class="barra" role="progressbar" aria-label="Progresso da sua meta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+Math.min(100,atual/META*100).toFixed(1)+'"><i style="width:'+Math.min(100,atual/META*100)+'%"></i></div>'
       +'<p class="peq">'+(falta>0?"Faltam <strong>"+fmt(falta)+"</strong> para a meta.":"Meta atingida 🎉")+'</p>';
   }else{
     h+='<p class="peq">Sem valor digitado, sem barra: a porcentagem oficial só aparece com o seu número. Toque em <strong>Atualizar valor atual</strong> abaixo e digite quanto você já tem guardado.</p>';
   }
   if(pcCarteira)h+='<p class="peq">Pela carteira agora (<strong>estimativa</strong>): <strong>'+fmt(totMerc)+'</strong> · '+pcCarteira+' da meta. Atualiza na hora a cada lançamento; o valor oficial continua sendo o que você confirmar abaixo.</p>';
-  h+='<details'+(temAtual?"":" open")+'><summary>Atualizar valor atual</summary>'
-    +'<p class="peq">Quanto você já tem guardado rumo aos <strong>R$ 2.000.000,00</strong>? Digite o valor atual — o app não inventa esse número.</p>'
+  h+='<details'+(temAtual?"":" open")+'><summary>Definir minha meta e valor atual</summary>'
+    +'<p class="peq">A meta é <strong>sua</strong>: defina o valor que faz sentido pra você (o app começa com R$ 2.000.000,00 só como exemplo). Depois digite quanto já tem guardado — o app não inventa esse número.</p>'
+    +'<label for="meta-objetivo">Minha meta (R$)</label>'
+    +'<input type="number" id="meta-objetivo" step="0.01" min="1" inputmode="decimal" placeholder="Ex.: 500000" value="'+META+'">'
+    +'<button type="button" id="btn-meta-objetivo">Salvar minha meta</button>'
     +'<label for="meta2m-valor">Valor atual guardado (R$)</label>'
     +'<input type="number" id="meta2m-valor" step="0.01" min="0" inputmode="decimal" placeholder="Ex.: 100000" value="'+(temAtual?atual:"")+'">'
     +'<button type="button" id="btn-meta2m">Salvar valor atual</button>'
@@ -967,6 +972,7 @@ function aplicarEstadoRemoto(d,localVence){
     /* campos avulsos: só preenche o que falta aqui (nunca apaga o local) */
     if(state.metaRenda==null&&d.metaRenda!=null){state.metaRenda=d.metaRenda;mudou=true}
   if(state.meta2mAtual==null&&d.meta2mAtual!=null){state.meta2mAtual=d.meta2mAtual;mudou=true}
+    if(state.metaObjetivo==null&&d.metaObjetivo!=null){state.metaObjetivo=d.metaObjetivo;mudou=true}
     if(!state.rebalance&&d.rebalance){state.rebalance=d.rebalance;mudou=true}
     if(d.fechamento&&d.fechamento.itens){if(!state.fechamento)state.fechamento={itens:{}};Object.keys(d.fechamento.itens).forEach(function(k){if(!(k in state.fechamento.itens)){state.fechamento.itens[k]=d.fechamento.itens[k];mudou=true}})}
     if(mudou)persistLocal();
@@ -1058,7 +1064,8 @@ function excelDataIR(){
   Object.keys(porClasseX).sort(function(x,y){return porClasseX[y].custo-porClasseX[x].custo}).forEach(function(c){var d=porClasseX[c];linhasAloc.push([c,r2(d.custo),pctX(d.custo,totC),d.temM?r2(d.merc):"",d.temM?pctX(d.merc,totM):""])});
   linhasAloc.push(["Total",r2(totC),pctX(totC,totC),temM?r2(totM):"",temM?pctX(totM,totM):""]);
   var atualMeta=(state.meta2mAtual==null||state.meta2mAtual==="")?null:Number(state.meta2mAtual);
-  var linhasMeta=[["Meta (R$)",2000000],["Valor atual guardado (R$) — digitado por você",atualMeta===null?"":r2(atualMeta)],["% da meta",atualMeta===null?"":pctX(atualMeta,2000000)],["Falta para a meta (R$)",atualMeta===null?"":r2(Math.max(0,2000000-atualMeta))]];
+  var metaObjX=metaObjetivo();
+  var linhasMeta=[["Sua meta (R$) — definida por você",metaObjX],["Valor atual guardado (R$) — digitado por você",atualMeta===null?"":r2(atualMeta)],["% da meta",atualMeta===null?"":pctX(atualMeta,metaObjX)],["Falta para a meta (R$)",atualMeta===null?"":r2(Math.max(0,metaObjX-atualMeta))]];
   var linhasOps=[["Data","Ativo","Lado","Quantidade","Preço (R$)","Taxas (R$)","Total (R$)"]];
   state.operations.slice().sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(o){
     var a=assetById(o.assetId);
@@ -1293,7 +1300,8 @@ $("btn-tema").addEventListener("click",function(){aplicarTema(document.documentE
 aplicarTema(document.documentElement.dataset.tema||temaSalvo()||"claro");
 /* Meta de renda: salvar (delegação, o card é redesenhado) */
 $("cart-meta2m").addEventListener("click",function(e){
-  if(e.target&&e.target.id==="btn-meta2m"){var v2=Number($("meta2m-valor").value);if(!isFinite(v2)||v2<0){alert("Digite um valor válido (0 ou mais).");return}state.meta2mAtual=v2;save();renderCarteira();mostrarToast("✔️ Valor atual salvo: "+fmt(v2)+" ("+formatarPorcento(v2,META_2M)+" da meta).")}
+  if(e.target&&e.target.id==="btn-meta2m"){var v2=Number($("meta2m-valor").value);if(!isFinite(v2)||v2<0){alert("Digite um valor válido (0 ou mais).");return}state.meta2mAtual=v2;save();renderCarteira();mostrarToast("✔️ Valor atual salvo: "+fmt(v2)+" ("+formatarPorcento(v2,metaObjetivo())+" da meta).")}
+  if(e.target&&e.target.id==="btn-meta-objetivo"){var vo=Number($("meta-objetivo").value);if(!isFinite(vo)||vo<=0){alert("Digite uma meta válida (maior que zero).");return}state.metaObjetivo=vo;save();renderCarteira();mostrarToast("✔️ Sua meta salva: "+fmt(vo)+". A barra agora mede rumo a ela.")}
   if(e.target&&e.target.id==="btn-meta2m-carteira"){var posM=posAtual(),totM2=0;Object.keys(posM).filter(function(id){return posM[id].qty>0}).forEach(function(id){var a2=assetById(id),q2=state.quotes[id];totM2+=q2?(a2.type==="tesouro"?(Number(q2.value)||0):posM[id].qty*(Number(q2.value)||0)):posM[id].cost});$("meta2m-valor").value=totM2.toFixed(2);alert("Preenchi com o patrimônio da carteira (estimativa). Confira e toque em Salvar valor atual.")}
 });
 $("cart-prov-mes").addEventListener("click",function(e){
