@@ -1,0 +1,150 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif;
+  --color-salro-navy: #091835;
+  --color-salro-navy-soft: #1b2a4a;
+  --color-salro-cream: #fbe5bf;
+  --color-salro-paper: #f7f3ea;
+  --color-salro-copper: #cd9264;
+  --color-salro-pine: #0b7a55;
+}
+
+:root {
+  --bg: #f4f4f6;
+  --surface: #ffffff;
+  --surface-subtle: #f7f7fa;
+  --ink: #1b2a4a;
+  --ink-strong: #091835;
+  --muted: rgba(9, 24, 53, 0.62);
+  --faint: rgba(9, 24, 53, 0.44);
+  --border: rgba(9, 24, 53, 0.1);
+  --border-soft: rgba(9, 24, 53, 0.06);
+  --accent: #0b7a55;
+  --primary: #091835;
+  --primary-fg: #fbe5bf;
+  --pos: #1e7a46;
+  --neg: #b3261e;
+  --copper: #cd9264;
+  --track: rgba(9, 24, 53, 0.08);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #071226;
+  --surface: #11203d;
+  --surface-subtle: #0c1931;
+  --ink: #eef1f6;
+  --ink-strong: #fbe5bf;
+  --muted: rgba(247, 243, 234, 0.68);
+  --faint: rgba(247, 243, 234, 0.48);
+  --border: rgba(251, 229, 191, 0.14);
+  --border-soft: rgba(251, 229, 191, 0.08);
+  --accent: #22b583;
+  --primary: #fbe5bf;
+  --primary-fg: #091835;
+  --pos: #4ade80;
+  --neg: #f87171;
+  --copper: #d8a275;
+  --track: rgba(251, 229, 191, 0.14);
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    color: var(--ink);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--bg);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Olho "Ocultar valores": borra apenas numeros/graficos, nunca e-mail ou senha */
+body.salro-valores-ocultos .salro-num-blur,
+body.salro-valores-ocultos input[type="number"],
+body.salro-valores-ocultos input[inputmode="decimal"],
+body.salro-valores-ocultos input[inputmode="numeric"],
+body.salro-valores-ocultos svg[role="img"],
+body.salro-valores-ocultos .salro-chart-area {
+  filter: blur(7px);
+  user-select: none;
+}
+
+body.salro-valores-ocultos input[type="email"],
+body.salro-valores-ocultos input[type="password"],
+body.salro-valores-ocultos input[type="search"],
+body.salro-valores-ocultos input[data-salro-nao-ocultar] {
+  filter: none;
+}
+
+@keyframes salroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes salroSheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-salro-enter {
+  animation: salroFadeUp 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-salro-sheet {
+  animation: salroSheetIn 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-salro-enter,
+  .animate-salro-sheet {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

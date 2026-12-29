@@ -8,10 +8,10 @@ const path = require('node:path');
 const raiz = path.join(__dirname, '..');
 function producao(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.name === '.git' || e.name === 'test') return [];
+    if (e.name === '.git' || e.name === 'test' || e.name === 'node_modules' || e.name === 'dist') return [];
     const p = path.join(dir, e.name);
     if (e.isDirectory()) return producao(p);
-    return /\.(js|html)$/.test(e.name) && !e.name.endsWith('-data.js') ? [p] : [];
+    return /\.(js|ts|tsx|html)$/.test(e.name) && !e.name.endsWith('-data.js') ? [p] : [];
   });
 }
 const arquivos = producao(raiz).map((p) => [path.relative(raiz, p), fs.readFileSync(p, 'utf8')]);
