@@ -1,5 +1,5 @@
 // Minha Declaração de IR — service worker para build Vite / GitHub Pages
-var CACHE = "mdi-pwa-v32-5-ojo";
+var CACHE = "mdi-pwa-v32-6-brapi-junto-sync";
 var CORE_FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {

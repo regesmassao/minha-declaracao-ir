@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.5 padrão OJO (hero gigante, papel claro, início curto).
+Atualizado: 2026-12-31, v32.6 chave brapi junto da sincronização (issue #18).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -127,3 +127,26 @@ Atualizado: 2026-12-31, v32.5 padrão OJO (hero gigante, papel claro, início cu
   goals/novas-fontes-de-renda-online/files/meu-ir-antes-depois-2026-12-31/.
 - Rollback: reverter o merge da v32.5 (Actions republica a v32.4);
   dados locais não são afetados em nenhum dos sentidos.
+
+## v32.6 (2026-12-31, #18) — chave brapi junto da sincronização
+- Reges configurando do zero não achou o campo da chave brapi: ele
+  existia em cartão separado (v32.3, mascarado com olho), longe do
+  link/chave secreta da sincronização. Cliente precisa do campo
+  para cotações automáticas igual a ele.
+- Correção AjustesTab: cartão único "Sincronização e cotações
+  automáticas" — link do script, chave secreta e, logo abaixo,
+  "Chave brapi (cotações automáticas)" (`br-token`, SecretInput
+  nasce type=password, olho Mostrar/Ocultar rotulado, remascara ao
+  sair, autocomplete off). Botões Salvar/Copiar chave brapi/Remover
+  e Copiar acesso (link+chave) com aviso tratar como senha; copiar
+  nunca mostra nem loga o valor (zero console). Ajuda passo a
+  passo para pegar a chave grátis em brapi.dev (conta grátis →
+  copiar token no painel → colar e salvar; guardar no app Senhas).
+- Salvar continua em `mdi-brapi-token` só neste aparelho, fora do
+  backup; cotações automáticas existentes (abrir/atualizar/buscar/
+  comparar/proventos) usam a mesma chave, sem mudança de lógica.
+  Sem chave, app segue 100% manual.
+- Versão 32.6, cache mdi-pwa-v32-6-brapi-junto-sync, manual
+  manual-meu-ir-v32.6.md, teste test/brapi-junto-sync.test.js.
+- Dados do casal/sync/login intactos, nenhuma migração. Rollback:
+  reverter o merge da v32.6 (Actions republica a v32.5).

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
+import { Cloud, Copy, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { assetById } from '@/lib/calculations';
 import {
@@ -241,6 +241,22 @@ export function AjustesTab() {
 
   const cloudReady = isSyncConfigured(cloudConfig);
 
+  // Copiar segredo sem mostrar na tela nem registrar em log.
+  const handleCopySecret = async (rotulo: string, valor: string) => {
+    const v = valor.trim();
+    if (!v) {
+      showToast(`Nada para copiar: salve ${rotulo} primeiro.`);
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(v);
+      showToast(`Copiado. Trate como senha: cole só no app Senhas ou no outro aparelho seu.`);
+    } catch {
+      // Sem área de transferência (permissão do navegador): não mostrar o valor.
+      showToast('Não consegui copiar neste navegador. Toque em Mostrar e copie com cuidado.');
+    }
+  };
+
   return (
     <div className="space-y-5">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
@@ -335,73 +351,15 @@ export function AjustesTab() {
           </CardContent>
         </Card>
 
-        {/* Token brapi */}
-        <Card>
-          <CardHeader>
-            <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#0B7A55]" />
-              <CardTitle>Cotações automáticas (brapi.dev)</CardTitle>
-            </div>
-            <CardDescription>
-              O token fica salvo só neste aparelho e nunca entra no backup exportado.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div>
-              <Label htmlFor="br-token">Token brapi.dev</Label>
-              <SecretInput
-                id="br-token"
-                label="token da brapi.dev"
-                data-salro-nao-ocultar
-                placeholder="Cole seu token da brapi.dev"
-                value={tokInput}
-                onChange={(e) => setTokInput(e.target.value)}
-              />
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  const t = tokInput.trim();
-                  if (!t) {
-                    showToast('Cole o token primeiro.');
-                    return;
-                  }
-                  saveBrapiToken(t);
-                  showToast('Token brapi.dev salvo neste aparelho.');
-                }}
-              >
-                Salvar token
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => {
-                  saveBrapiToken('');
-                  setTokInput('');
-                  showToast('Token removido deste aparelho.');
-                }}
-              >
-                Remover token
-              </Button>
-            </div>
-            <p className="text-xs text-[var(--muted)]">
-              {brapiToken
-                ? 'Token salvo neste aparelho.'
-                : 'Nenhum token salvo — o app segue 100% manual.'}
-            </p>
-          </CardContent>
-        </Card>
-
         {/* Nuvem Google Drive */}
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
               <Cloud className="w-4 h-4 text-[#4E7CA6]" />
-              <CardTitle>Nuvem (Google Drive)</CardTitle>
+              <CardTitle>Sincronização e cotações automáticas</CardTitle>
             </div>
             <CardDescription>
-              Sincronização automática por script próprio no seu Drive. Link e chave ficam fora do backup.
+              Aqui ficam juntos, neste aparelho: o link e a chave secreta da sincronização (Google Drive) e a chave brapi das cotações automáticas. Nada disso entra no backup exportado.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -439,6 +397,84 @@ export function AjustesTab() {
                 <Download className="w-3.5 h-3.5" />
                 Baixar
               </Button>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => void handleCopySecret('o acesso da nuvem', `${nvUrl.trim()}\n${nvKey.trim()}`)}
+              >
+                <Copy className="w-3.5 h-3.5" />
+                Copiar acesso (link + chave)
+              </Button>
+            </div>
+            <p className="text-xs text-[var(--muted)]">
+              Copiar acesso inclui a chave secreta: trate como senha e cole só no app Senhas ou no outro aparelho seu.
+            </p>
+
+            <div className="border-t border-[var(--border)] pt-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-[#0B7A55]" />
+                <p className="font-semibold text-[var(--ink-strong)]">Cotações automáticas (brapi)</p>
+              </div>
+              <div>
+                <Label htmlFor="br-token">Chave brapi (cotações automáticas)</Label>
+                <SecretInput
+                  id="br-token"
+                  label="chave brapi"
+                  data-salro-nao-ocultar
+                  placeholder="Cole sua chave da brapi.dev"
+                  value={tokInput}
+                  onChange={(e) => setTokInput(e.target.value)}
+                />
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    const t = tokInput.trim();
+                    if (!t) {
+                      showToast('Cole a chave brapi primeiro.');
+                      return;
+                    }
+                    saveBrapiToken(t);
+                    showToast('Chave brapi salva neste aparelho. Cotações automáticas ligadas.');
+                  }}
+                >
+                  Salvar chave brapi
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handleCopySecret('a chave brapi', tokInput)}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  Copiar chave brapi
+                </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    saveBrapiToken('');
+                    setTokInput('');
+                    showToast('Chave brapi removida deste aparelho.');
+                  }}
+                >
+                  Remover
+                </Button>
+              </div>
+              <p className="text-xs text-[var(--muted)]">
+                {brapiToken
+                  ? 'Chave brapi salva neste aparelho: ações, FIIs e ETFs atualizam sozinhos ao abrir.'
+                  : 'Sem chave brapi, o app segue 100% manual: você digita as cotações.'}
+              </p>
+              <div className="text-xs leading-relaxed text-[var(--muted)] space-y-1">
+                <p className="font-semibold text-[var(--ink-strong)]">Como pegar a chave grátis (1 vez):</p>
+                <p>1. Abra <a className="underline font-semibold" href="https://brapi.dev" target="_blank" rel="noreferrer">brapi.dev</a> e crie sua conta gratuita.</p>
+                <p>2. No painel da brapi, copie o seu token (a chave).</p>
+                <p>3. Volte aqui, cole no campo acima e toque em Salvar chave brapi.</p>
+                <p>Guarde a chave também no app Senhas: ela é sua, fica só neste aparelho e nunca entra no backup.</p>
+              </div>
             </div>
             <p className="text-xs text-[var(--muted)]">
               {nvMsg ||
