@@ -69,7 +69,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--ink)]">
       {/* Top Bar Apple translúcido com identidade Salro */}
-      <header className="sticky top-0 z-30 pt-safe bg-[#091835]/95 dark:bg-[#071226]/92 backdrop-blur-xl border-b border-[#CD9264]/45 text-[#F7F3EA]">
+      <header className="sticky top-0 z-30 pt-safe bg-[#091835]/95 dark:bg-[#071226]/92 backdrop-blur-xl border-b border-[#CD9264]/45 text-[#FFFCF5]">
         <div className="mx-auto max-w-5xl px-4 h-16 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Ir para Carteira"
           >
             <SalroIsotipo className="w-5 h-5 shrink-0" color="#0B7A55" />
-            <span className="text-[18px] font-bold tracking-tight text-[#FBE5BF]">
+            <span className="text-[18px] font-bold tracking-tight text-[#FFFCF5]">
               Meu IR
             </span>
           </button>
@@ -98,8 +98,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     'whitespace-nowrap shrink-0 rounded-xl px-3.5 py-2.5 min-h-[48px] text-base font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264]',
                     active
-                      ? 'bg-white/12 text-[#FBE5BF] font-semibold'
-                      : 'text-[#F7F3EA]/72 hover:text-[#FBE5BF] hover:bg-white/[0.06]',
+                      ? 'bg-white/12 text-[#FFFCF5] font-semibold'
+                      : 'text-[#FFFCF5]/72 hover:text-[#FFFCF5] hover:bg-white/[0.06]',
                   )}
                 >
                   {label}
@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   : 'Ocultar os valores na tela'
               }
               title={valoresOcultos ? 'Mostrar valores' : 'Ocultar valores'}
-              className="salro-eye-btn inline-flex items-center gap-1.5 min-h-[48px] px-3.5 rounded-full bg-white/12 hover:bg-white/20 text-[#FBE5BF] text-sm font-semibold border border-white/15 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264]"
+              className="salro-eye-btn inline-flex items-center gap-1.5 min-h-[48px] px-3.5 rounded-full bg-white/12 hover:bg-white/20 text-[#FFFCF5] text-sm font-semibold border border-white/15 transition-colors cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264]"
             >
               {valoresOcultos ? (
                 <EyeOff className="w-4 h-4 shrink-0" />
@@ -137,7 +137,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               onClick={toggleTema}
               aria-label={tema === 'escuro' ? 'Usar tema claro' : 'Usar tema escuro'}
               title={tema === 'escuro' ? 'Tema claro' : 'Tema escuro'}
-              className="inline-flex items-center justify-center h-[48px] w-[48px] rounded-full bg-white/10 hover:bg-white/20 text-[#FBE5BF] border border-white/15 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264]"
+              className="inline-flex items-center justify-center h-[48px] w-[48px] rounded-full bg-white/10 hover:bg-white/20 text-[#FFFCF5] border border-white/15 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264]"
             >
               {tema === 'escuro' ? (
                 <Sun className="w-4 h-4" />
@@ -173,7 +173,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed left-4 right-4 bottom-[calc(5.2rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 mx-auto max-w-md rounded-2xl bg-[#091835] text-[#FBE5BF] border border-[#CD9264]/45 px-4 py-3 text-sm font-medium shadow-xl animate-salro-sheet"
+          className="fixed left-4 right-4 bottom-[calc(5.2rem+env(safe-area-inset-bottom,0px))] md:bottom-6 z-40 mx-auto max-w-md rounded-2xl bg-[#091835] text-[#FFFCF5] border border-[#CD9264]/45 px-4 py-3 text-sm font-medium shadow-xl animate-salro-sheet"
         >
           {toast}
         </div>
@@ -185,7 +185,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         onClick={() => setSheetOpen(true)}
         aria-label="Lançar operação, provento ou importar B3"
         aria-expanded={sheetOpen}
-        className="fixed right-4 bottom-[calc(4.9rem+env(safe-area-inset-bottom,0px))] md:bottom-6 md:right-6 z-30 h-[60px] w-[60px] rounded-full bg-[#091835] dark:bg-[#FBE5BF] text-[#FBE5BF] dark:text-[#091835] border-2 border-[#CD9264] shadow-[0_8px_24px_rgba(9,24,53,0.3)] flex items-center justify-center transition-transform duration-150 active:scale-95 hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A55]"
+        className="fixed right-4 bottom-[calc(4.9rem+env(safe-area-inset-bottom,0px))] md:bottom-6 md:right-6 z-30 h-[60px] w-[60px] rounded-full bg-[#091835] dark:bg-[#FFFCF5] text-[#FFFCF5] dark:text-[#091835] border-2 border-[#CD9264] shadow-[0_8px_24px_rgba(9,24,53,0.3)] flex items-center justify-center transition-transform duration-150 active:scale-95 hover:opacity-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A55]"
       >
         <Plus className="w-6 h-6" strokeWidth={2.4} />
       </button>

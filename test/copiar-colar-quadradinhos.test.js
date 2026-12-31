@@ -34,11 +34,11 @@ test('Ajustes: 3 campos com quadradinhos, sem Copiar acesso/chave brapi', () => 
   assert.match(a, /<SecretInput\s+id="br-token"/);
 });
 
-test('versao 32.8, cache, manual e STATUS', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
+test('versao 32.9, cache, manual e STATUS', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.9.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.9'/);
   for (const p of ['sw.js', 'public/sw.js'])
-    assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
-  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.8.md')));
-  assert.match(ler('STATUS.md'), /v32\.8/);
+    assert.match(ler(p), /mdi-pwa-v32-9-papel-fffcf5/, p);
+  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.9.md')));
+  assert.match(ler('STATUS.md'), /v32\.9/);
 });

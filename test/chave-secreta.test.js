@@ -58,8 +58,8 @@ test('nenhum console.* em produção (segredo nunca logado)', () => {
   }
 });
 
-test('versão 32.8 e cache novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
+test('versão 32.9 e cache novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.9.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.9'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-9-papel-fffcf5/, p);
 });

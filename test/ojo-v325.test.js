@@ -25,10 +25,10 @@ test('verde dinheiro so no total do hero; negativo vermelho; acento nao pinta va
   assert.doesNotMatch(t, /font-extrabold text-\[#0B7A55\][^>]*>\s*\{maskText\(formatarPorcento\(atualSalvo/);
 });
 
-test('papel claro #FFF8EC e fonte base maior', () => {
+test('papel claro #FFFCF5 e fonte base maior', () => {
   const css = ler('src/index.css');
-  assert.match(css, /--bg: #fff8ec;/);
-  assert.match(css, /--surface: #fffdf8;/);
+  assert.match(css, /--bg: #FFFCF5;/);
+  assert.match(css, /--surface: #FFFFFF;/);
   assert.match(css, /font-size: 17px;/);
 });
 
@@ -69,8 +69,8 @@ test('zero funcao removida: dados mdi-v1, backup/sync, token mascarado, login me
   }
 });
 
-test('versao 32.8 e cache OJO consistentes', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
+test('versao 32.9 e cache OJO consistentes', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.9.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.9'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-9-papel-fffcf5/, p);
 });
