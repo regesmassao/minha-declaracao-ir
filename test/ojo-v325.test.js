@@ -69,8 +69,8 @@ test('zero funcao removida: dados mdi-v1, backup/sync, token mascarado, login me
   }
 });
 
-test('versao 32.7 e cache OJO consistentes', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.7.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.6'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-7-brapi-junto-sync/, p);
+test('versao 32.8 e cache OJO consistentes', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
 });

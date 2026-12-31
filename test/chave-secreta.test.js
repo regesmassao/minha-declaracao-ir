@@ -23,7 +23,7 @@ test('SecretInput nasce mascarado, autocomplete off, olho rotulado', () => {
 
 test('token brapi e chave da nuvem usam SecretInput rotulado', () => {
   const a = ler('src/components/tabs/AjustesTab.tsx');
-  assert.match(a, /<SecretInput\s+id="br-token"\s+label="token da brapi\.dev"/);
+  assert.match(a, /<SecretInput\s+id="br-token"\s+label="chave brapi"/);
   assert.match(a, /<SecretInput\s+id="nv-chave"\s+label="chave secreta da nuvem"/);
   assert.doesNotMatch(a, /id="(br-token|nv-chave)"\s+type="text"/);
 });
@@ -58,8 +58,8 @@ test('nenhum console.* em produção (segredo nunca logado)', () => {
   }
 });
 
-test('versão 32.7 e cache novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.7.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.6'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-7-brapi-junto-sync/, p);
+test('versão 32.8 e cache novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
 });

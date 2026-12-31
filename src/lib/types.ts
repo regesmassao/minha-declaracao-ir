@@ -200,7 +200,7 @@ export interface CompareAssetData {
   } | null;
 }
 
-export const APP_VERSION = '32.7';
+export const APP_VERSION = '32.8';
 
 export const ASSET_TYPES: AssetType[] = ['acao', 'fii', 'etf', 'tesouro'];
 
