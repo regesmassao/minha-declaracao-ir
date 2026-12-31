@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.10 rodapé com isotipo oficial (árvore+faísca pinheiro).
+Atualizado: 2026-12-31, v32.12 rodapé centrado padrão Manual.
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -209,3 +209,19 @@ Atualizado: 2026-12-31, v32.10 rodapé com isotipo oficial (árvore+faísca pinh
   chave intactos, zero função removida. Rollback: reverter merge v32.11
   (Actions republica a v32.10).
 - Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
+
+## v32.12 (2026-12-31) — rodapé centrado, padrão do Manual
+- Reges: isotipo no MEIO em todos os rodapés, igual ao Manual. Meu IR já
+  estava centrado; faltava o resto do padrão: versão 12px/65% virou 14px
+  (#FFFCF5/85), filete cobre #CD9264 (acento do Salário) virou dourado
+  #C9A227 do Manual, e entrou ajuda centrada >=44px "Ajuda · dúvidas
+  frequentes" -> https://salro.com.br/faq/ (rota real conferida ao vivo;
+  não existe página suporte/contato no site nem rota de suporte no app —
+  rótulo honesto, nenhum contato inventado). Isotipo oficial sozinho
+  h-14 centrado e frase só no rodapé mantidos.
+- Versão 32.12, cache mdi-pwa-v32-12-rodape-centro, manual
+  manual-meu-ir-v32.12.md, teste test/rodape-centro.test.js (+ asserts de
+  versão/cache dos testes antigos atualizados). Dados/login/chave/preço
+  intactos, zero função removida. Rollback: reverter merge v32.12
+  (Actions republica a v32.11).
+- Falta: conferência do Reges no iPhone; Figma.

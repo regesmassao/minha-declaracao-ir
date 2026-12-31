@@ -22,9 +22,9 @@ test('isotipo oficial no rodapé: S-árvore, sem faísca genérica', () => {
   assert.doesNotMatch(footer, /Salro ·/);
 });
 
-test('versão 32.11, cache e manual novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.11.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.11'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-11-isotipo-oficial/, p);
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'manual-meu-ir-v32.11.md')));
+test('versão 32.12, cache e manual novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.12.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.12'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-12-rodape-centro/, p);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'manual-meu-ir-v32.12.md')));
 });
