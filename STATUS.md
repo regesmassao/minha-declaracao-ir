@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.3 chave secreta mascarada com olho.
+Atualizado: 2026-12-31, v32.4 login memorizado só na primeira vez.
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -82,3 +82,24 @@ Atualizado: 2026-12-31, v32.3 chave secreta mascarada com olho.
   `test/chave-secreta.test.js`; manual `manual-meu-ir-v32.3.md`.
 - Dados/sync/login intactos: nenhuma chave de localStorage tocada.
   Rollback: reverter o merge da v32.3.
+
+## v32.4 (2026-12-31) — login memorizado só na primeira vez
+- Auditoria: token já ficava em localStorage `sm-conta` com renovação
+  `tokenNovo`, mas TODA abertura esperava `GET /conta/eu` atrás da
+  trava; offline/erro do servidor, comprador sem dado local caía na
+  tela de login de novo. Manifest já absoluto desde a v32.2
+  (conferido raiz+public); chave/token/senha mascarados com olho da
+  v32.3 conferidos.
+- Correção gate.js+public/gate.js (iguais): liberação confirmada é
+  memorizada em `sm-conta.liberados['meu-ir']` (merge, não apaga
+  outros apps; senha nunca guardada, só token). Abertura com
+  liberação memorizada entra direto sem esperar rede (offline
+  inclusive); confirmação em fundo; só revogação definitiva trava
+  (401 apaga a sessão; sem liberação apaga só o cache deste app).
+  Erro passageiro/offline mantém aberto. Quem tem dado local
+  continua entrando direto (regra da casa).
+- Versão 32.4, cache mdi-pwa-v32-4-login-memorizado, manual
+  manual-meu-ir-v32.4.md, teste test/login-memorizado.test.js
+  (comportamento vm: offline abre, 500 não desloga, 401 trava).
+- Dados do casal intactos, nenhuma migração. Rollback: reverter o
+  merge da v32.4 (Actions republica a v32.3).
