@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.1 ícone escuro papel claro.
+Atualizado: 2026-12-31, v32.3 chave secreta mascarada com olho.
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -67,3 +67,18 @@ Atualizado: 2026-12-31, v32.1 ícone escuro papel claro.
   `/minha-declaracao-ir/` e ícones absolutos; cache
   `mdi-pwa-v32-2-manifest-start-url`; versão 32.2; teste novo.
 - Dados locais intactos. Rollback: reverter merge v32.2.
+
+## v32.3 (2026-12-31) — chave/token/senha mascarados com olho
+- Auditoria: token brapi (`br-token`) e chave da nuvem (`nv-chave`) já
+  eram `type=password` + `autoComplete=off`, mas sem olho; senhas da
+  trava (`salroSenha`/`salroSenhaNova`, gate.js raiz+public) eram
+  `type=password` com `current/new-password`, sem olho. Nenhum
+  `console.*` em produção (segredo nunca logado).
+- Correção: `SecretInput` (controls.tsx) nasce mascarado, autocomplete
+  off, olho rotulado Mostrar/Ocultar (`aria-pressed`/`aria-controls`),
+  remascara ao sair do app; usado no token e na chave. Trava: olho
+  rotulado nas duas senhas + `autocomplete=off`. Cache
+  `mdi-pwa-v32-3-chave-secreta`; versão 32.3; teste
+  `test/chave-secreta.test.js`; manual `manual-meu-ir-v32.3.md`.
+- Dados/sync/login intactos: nenhuma chave de localStorage tocada.
+  Rollback: reverter o merge da v32.3.

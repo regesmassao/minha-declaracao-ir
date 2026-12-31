@@ -16,7 +16,7 @@ import { isSyncConfigured } from '@/lib/sync';
 import { APP_VERSION, TIPOS, type AppState, type AssetType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input, Label, Select, Textarea } from '@/components/ui/controls';
+import { Input, Label, SecretInput, Select, Textarea } from '@/components/ui/controls';
 
 export function AjustesTab() {
   const {
@@ -349,11 +349,10 @@ export function AjustesTab() {
           <CardContent className="space-y-3">
             <div>
               <Label htmlFor="br-token">Token brapi.dev</Label>
-              <Input
+              <SecretInput
                 id="br-token"
-                type="password"
+                label="token da brapi.dev"
                 data-salro-nao-ocultar
-                autoComplete="off"
                 placeholder="Cole seu token da brapi.dev"
                 value={tokInput}
                 onChange={(e) => setTokInput(e.target.value)}
@@ -419,11 +418,10 @@ export function AjustesTab() {
             </div>
             <div>
               <Label htmlFor="nv-chave">Chave secreta</Label>
-              <Input
+              <SecretInput
                 id="nv-chave"
-                type="password"
+                label="chave secreta da nuvem"
                 data-salro-nao-ocultar
-                autoComplete="off"
                 placeholder="Chave do script"
                 value={nvKey}
                 onChange={(e) => setNvKey(e.target.value)}

@@ -79,16 +79,16 @@ test('index aponta apple-touch 180, favicon e tema escuros', () => {
 
 test('cache do service worker subiu e lista os ícones novos (raiz e public)', () => {
   for (const p of ['public/sw.js', 'sw.js']) {
-    assert.match(ler(p), /mdi-pwa-v32-2-manifest-start-url/, p);
+    assert.match(ler(p), /mdi-pwa-v32-3-chave-secreta/, p);
     for (const nome of Object.keys(TAMANHOS)) {
       assert.ok(ler(p).includes(`./${nome}`), `${p} sem ${nome}`);
     }
   }
 });
 
-test('versão 32.2 consistente (package e APP_VERSION)', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.2.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.2'/);
+test('versão 32.3 consistente (package e APP_VERSION)', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.3.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.3'/);
 });
 
 test('icon.svg (public e raiz iguais) embute o mesmo PNG 192 do payload', () => {
