@@ -27,21 +27,29 @@ Atualizado: 2026-12-31, v32.1 ícone escuro papel claro.
 ## Feito v32.1 (só ícone/tema/cache/versão; sem tocar em dados/lógica)
 - `icon-180.png` (Apple), `icon-192.png` + `icon-512.png` (any),
   `icon-512-maskable.png` (respiro maior), favicon `icon.svg`
-  (PNG 192 embutido) + `icon-192.png`, na raiz e em `public/`
-  (o Vite copia `public/` para o dist do Pages).
+  (PNG 192 embutido) + `icon-192.png` no dist do Pages.
 - `index.html`: apple-touch/favicon novos, theme `#090E1C`.
   Manifest (raiz e `public/`): ícones novos, fundo/tema `#090E1C`.
   SW (raiz e `public/`): cache `mdi-pwa-v32-1-icone-escuro`,
   lista de arquivos com os ícones novos. `APP_VERSION='32.1'`,
   package 32.1.0. Manual: `manual-meu-ir-v32.1.md`.
-- PNG binário: o push do conector só aceita texto UTF-8. Os 4 PNGs
-  viajaram em base64 em `tools/icone-escuro-v321/` com SHA256SUMS;
-  o workflow temporário de uso único decodificou, conferiu o
-  SHA-256, commitou os binários (raiz + `public/`) e se apagou.
-  Se o GitHub App não tiver permissão de workflows (403), subir os
-  PNGs pelo site do GitHub na branch e conferir os bytes antes de
-  mergear. NÃO publicar referências sem os PNGs no lugar (o SW
-  cachearia 404 e o ícone quebraria).
+  Teste: `test/icone-escuro.test.js`.
+- PNG binário (rota final, comprovada Manual v1.17.5/Central
+  v3.3.5): o push do conector só aceita texto UTF-8 e o GitHub App
+  não tem permissão de workflows neste repo (403, testado
+  2026-12-31), então os 4 PNGs NÃO vão binários no repo. Eles vivem
+  como payload base64 em `scripts/icones-base64.json` e
+  `scripts/gerar-icones.mjs` os escreve byte a byte no `dist/` a
+  cada build (`package.json`: `vite build && node
+  scripts/gerar-icones.mjs dist`), conferindo o SHA-256 de cada um
+  antes de escrever — hash errado derruba o build em vez de
+  publicar ícone errado. SHA-256: icon-180
+  `569ae401…c0245`, icon-192 `8709ec08…b5b3e`, icon-512
+  `eca6490e…119b`, icon-512-maskable `03d24298…cc32f` (completos
+  no gerador e no teste). A rota temporária anterior
+  (`tools/icone-escuro-v321/` + workflow de uso único) foi removida
+  e substituída por esta; não recriar. Não "consertar" subindo PNG
+  pelo conector sem conferir o hash do blob.
 
 ## Falta / próximo
 - Conferir no iPhone após o deploy: abrir com internet; se o

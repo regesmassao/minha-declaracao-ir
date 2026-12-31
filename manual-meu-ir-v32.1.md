@@ -23,6 +23,13 @@ aparelho, do mesmo jeito (nada foi apagado nem migrado).
 3. Apagar o atalho não apaga seus dados do app neste aparelho;
    mesmo assim, se tiver backup exportado, guarde-o como sempre.
 
+## Como o ícone novo chega (nota técnica)
+- Os arquivos do ícone (180, 192, 512 e maskable) nascem a cada
+  publicação do app a partir de `scripts/icones-base64.json`, com
+  conferência de integridade (SHA-256) no build — mesma rota já
+  usada no Manual e na Central. Para você, nada muda: o ícone
+  aparece no atalho como descrito acima.
+
 ## O que não mudou
 - Telas, contas, preço médio, proventos, blocos da DIRPF, ciclo
   16–15, gate pago e dados locais: tudo igual à v32.
