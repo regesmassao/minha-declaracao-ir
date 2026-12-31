@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#CD9264] rounded-lg"
             aria-label="Ir para Carteira"
           >
-            <SalroIsotipo className="w-5 h-5 shrink-0" color="#0B7A55" />
+            <SalroIsotipo className="h-9 w-auto shrink-0" />
             <span className="text-[18px] font-bold tracking-tight text-[#FFFCF5]">
               Meu IR
             </span>

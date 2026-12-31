@@ -194,3 +194,18 @@ Atualizado: 2026-12-31, v32.10 rodapé com isotipo oficial (árvore+faísca pinh
 - Dados/login/chave brapi/preço intactos. Foto antes/depois (valores
   fictícios) em goals/novas-fontes-de-renda-online/files/
   meu-ir-rodape-antes-depois-2026-12-31/. Rollback: reverter merge v32.10.
+
+## v32.11 (2026-12-31, #28) — isotipo oficial de verdade no rodapé
+- A v32.10 trocou a faísca genérica por uma árvore desenhada em SVG — ainda
+  não é a marca oficial. Correção: isotipo oficial aprovado (S-árvore)
+  derivado do arquivo oficial transparente, traço papel #FFFCF5, faísca da
+  coroa Verde Pinheiro #0B7A55 (acento Meu IR, só detalhe), em
+  `src/lib/brand-mark.ts` (data URI), o mesmo desenho do ícone do app.
+  Rodapé assina com o isotipo sozinho (h-14, sem quadradinho nem palavra
+  Salro ao lado), linha "Valorizando cada momento." mantida; topo usa a
+  mesma marca. Manual `manual-meu-ir-v32.11.md`; teste
+  test/isotipo-rodape.test.js barra faísca genérica e árvore SVG voltarem.
+- Versão 32.11, cache mdi-pwa-v32-11-isotipo-oficial. Dados/sync/login/
+  chave intactos, zero função removida. Rollback: reverter merge v32.11
+  (Actions republica a v32.10).
+- Falta: conferência do Reges no iPhone (fechar/reabrir pelo ícone).
