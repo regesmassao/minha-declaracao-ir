@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.9 papel quase branco quente #FFFCF5 (sem bege/creme).
+Atualizado: 2026-12-31, v32.10 rodapé com isotipo oficial (árvore+faísca pinheiro).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -178,3 +178,19 @@ Atualizado: 2026-12-31, v32.9 papel quase branco quente #FFFCF5 (sem bege/creme)
 
 ## Feito v32.9 (2026-12-31)
 - Papel #FFFCF5 em tokens e textos sobre marinho; bege/creme removidos, sem grade. Verde-pinheiro acento, pouco dourado. Só cor/versão; dado/login/chave intactos. Deploy Actions no merge main.
+
+## v32.10 (2026-12-31) — rodapé com isotipo oficial
+- Reges percebeu isotipo errado no rodapé: era uma faísca solta verde,
+  não a árvore oficial. `SalroIsotipo` (SalroMark.tsx) agora desenha a
+  árvore luminosa oficial (#FFFCF5 sobre marinho) com a faísca da copa
+  em Verde Pinheiro #0B7A55 (acento Meu IR, só detalhe, nunca dinheiro);
+  vale para rodapé e topo. Rodapé assina com o isotipo SOZINHO (saiu
+  "Salro ·" da linha de versão; fica "Meu IR · versão 32.10") e
+  "Valorizando cada momento." continua só no rodapé. Sem link de
+  suporte no app (não havia padrão; não inventado).
+- Versão 32.10, cache mdi-pwa-v32-10-rodape-isotipo, manual
+  manual-meu-ir-v32.10.md, teste test/rodape-isotipo-v3210.test.js
+  (+ asserts de versão/cache dos testes antigos atualizados).
+- Dados/login/chave brapi/preço intactos. Foto antes/depois (valores
+  fictícios) em goals/novas-fontes-de-renda-online/files/
+  meu-ir-rodape-antes-depois-2026-12-31/. Rollback: reverter merge v32.10.
