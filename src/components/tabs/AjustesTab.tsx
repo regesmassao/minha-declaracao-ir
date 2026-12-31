@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Cloud, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
+import { Check, Cloud, Copy, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { assetById } from '@/lib/calculations';
 import {
@@ -11,6 +11,7 @@ import {
 } from '@/lib/cycle';
 import { downloadExcel } from '@/lib/excel';
 import { uid } from '@/lib/format';
+import { copiarTexto, textoAcessoNuvem } from '@/lib/copiarAcesso';
 import { loadSalroContaEmail } from '@/lib/storage';
 import { isSyncConfigured } from '@/lib/sync';
 import { APP_VERSION, TIPOS, type AppState, type AssetType } from '@/lib/types';
@@ -61,6 +62,25 @@ export function AjustesTab() {
   const [nvKey, setNvKey] = useState(cloudConfig.key || '');
   const [nvMsg, setNvMsg] = useState('');
   const [nvBusy, setNvBusy] = useState(false);
+  const [copiado, setCopiado] = useState<'nuvem' | 'token' | null>(null);
+
+  const handleCopiarAcesso = async () => {
+    const texto = textoAcessoNuvem(nvUrl, nvKey);
+    if (!texto) { setNvMsg('Preencha link e chave primeiro para copiar o acesso.'); return; }
+    if (await copiarTexto(texto)) {
+      setCopiado('nuvem'); setTimeout(() => setCopiado(null), 2500);
+      showToast('Acesso copiado. Inclui a chave secreta: trate como senha, cole só onde confiar.');
+    } else showToast('Não consegui copiar neste aparelho. Toque em Mostrar e copie com cuidado.');
+  };
+
+  const handleCopiarToken = async () => {
+    const t = tokInput.trim();
+    if (!t) { showToast('Nenhum token para copiar.'); return; }
+    if (await copiarTexto(t)) {
+      setCopiado('token'); setTimeout(() => setCopiado(null), 2500);
+      showToast('Token copiado. Trate como senha, cole só onde confiar.');
+    } else showToast('Não consegui copiar neste aparelho.');
+  };
 
   const salroEmail = loadSalroContaEmail();
 
@@ -384,6 +404,11 @@ export function AjustesTab() {
               >
                 Remover token
               </Button>
+              <Button size="sm" variant="secondary" onClick={() => void handleCopiarToken()} disabled={!tokInput.trim()}
+                aria-label="Copiar token brapi.dev (trate como senha)">
+                {copiado === 'token' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiado === 'token' ? 'Copiado' : 'Copiar token'}
+              </Button>
             </div>
             <p className="text-xs text-[var(--muted)]">
               {brapiToken
@@ -439,7 +464,18 @@ export function AjustesTab() {
                 <Download className="w-3.5 h-3.5" />
                 Baixar
               </Button>
+              <Button size="sm" variant="secondary" disabled={!nvUrl.trim() || !nvKey.trim()}
+                onClick={() => void handleCopiarAcesso()}
+                aria-label="Copiar acesso da nuvem (inclui a chave secreta: trate como senha)"
+                title="Inclui a chave secreta: trate como senha, cole só onde confiar">
+                {copiado === 'nuvem' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiado === 'nuvem' ? 'Copiado' : 'Copiar acesso'}
+              </Button>
             </div>
+            <p className="text-xs text-[var(--muted)]">
+              “Copiar acesso” copia link + chave juntos para colar em outro aparelho ou na Central.
+              Inclui a chave secreta: trate como senha e cole só onde confiar.
+            </p>
             <p className="text-xs text-[var(--muted)]">
               {nvMsg ||
                 (cloudReady

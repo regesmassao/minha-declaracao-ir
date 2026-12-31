@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.5 padrão OJO (hero gigante, papel claro, início curto).
+Atualizado: 2026-12-31, v32.6 copiar acesso (link+chave) e copiar token (#17).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -127,3 +127,15 @@ Atualizado: 2026-12-31, v32.5 padrão OJO (hero gigante, papel claro, início cu
   goals/novas-fontes-de-renda-online/files/meu-ir-antes-depois-2026-12-31/.
 - Rollback: reverter o merge da v32.5 (Actions republica a v32.4);
   dados locais não são afetados em nenhum dos sentidos.
+
+## v32.6 (2026-12-31, #17) — botão Copiar acesso / Copiar token
+- Falta da v32.3: chave mascarada sem botão copiar. Ajustes → Nuvem ganha
+  "Copiar acesso" (link+chave juntos, `src/lib/copiarAcesso.ts`, clipboard
+  com fallback iOS, desabilitado sem link/chave) com aviso "inclui a chave
+  secreta: trate como senha, cole só onde confiar"; token brapi ganha
+  "Copiar token" com o mesmo aviso. Campos seguem SecretInput mascarados
+  com olho Mostrar/Ocultar; valor nunca exibido/logado (sem console.*).
+- Versão 32.6, cache mdi-pwa-v32-6-copiar-acesso, manual
+  manual-meu-ir-v32.6.md, teste test/copiar-acesso.test.js; asserts de
+  versão/cache dos testes antigos atualizados. Dados/sync/login/manifest
+  absoluto intactos. Rollback: reverter o merge da v32.6.
