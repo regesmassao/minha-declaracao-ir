@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.6 copiar acesso (link+chave) e copiar token (#17).
+Atualizado: 2026-12-31, v32.7 chave brapi junto da sincronização (issue #18).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -139,3 +139,20 @@ Atualizado: 2026-12-31, v32.6 copiar acesso (link+chave) e copiar token (#17).
   manual-meu-ir-v32.6.md, teste test/copiar-acesso.test.js; asserts de
   versão/cache dos testes antigos atualizados. Dados/sync/login/manifest
   absoluto intactos. Rollback: reverter o merge da v32.6.
+
+## v32.7 (2026-12-31, #18) — chave brapi junto da sincronização
+- Reges configurando do zero não achou o campo da chave brapi: ele
+  existia em cartão separado, longe do link/chave secreta da
+  sincronização. Cliente precisa do campo para cotações automáticas.
+- Ajustes: cartão único "Sincronização e cotações automáticas" —
+  link do script, chave secreta (Copiar acesso v32.6 preservado) e,
+  logo abaixo, "Chave brapi (cotações automáticas)" mascarada com
+  olho Mostrar/Ocultar, Salvar/Copiar chave brapi/Remover (copiar da
+  v32.6 preservado, aviso tratar como senha, nunca mostra/loga).
+  Ajuda passo a passo para pegar a chave grátis em brapi.dev.
+- Salvar continua em `mdi-brapi-token` só neste aparelho, fora do
+  backup; cotações automáticas existentes usam a mesma chave.
+  Sem chave, app segue 100% manual.
+- Versão 32.7, cache mdi-pwa-v32-7-brapi-junto-sync, manual
+  manual-meu-ir-v32.7.md, teste test/brapi-junto-sync.test.js.
+- Dados/sync/login intactos. Rollback: reverter merge v32.7.
