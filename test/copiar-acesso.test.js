@@ -1,5 +1,5 @@
 'use strict';
-/* Copiar acesso v32.6 (#17): botao copia link+chave com aviso de senha,
+/* Copiar acesso v32.7 (#17): botao copia link+chave com aviso de senha,
    token copiavel, campos seguem mascarados, nada logado.
    Rodar: node --test test/copiar-acesso.test.js */
 const test = require('node:test');
@@ -28,13 +28,13 @@ test('Ajustes tem Copiar acesso e Copiar token rotulados com aviso', () => {
   assert.doesNotMatch(a, /console\./);
 });
 
-test('campos seguem SecretInput mascarados; versao 32.6', () => {
+test('campos seguem SecretInput mascarados; versao 32.7', () => {
   const a = ler('src/components/tabs/AjustesTab.tsx');
   assert.match(a, /<SecretInput\s+id="nv-chave"/);
   assert.match(a, /<SecretInput\s+id="br-token"/);
-  assert.equal(JSON.parse(ler('package.json')).version, '32.6.0');
+  assert.equal(JSON.parse(ler('package.json')).version, '32.7.0');
   assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.6'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-6-copiar-acesso/, p);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-7-brapi-junto-sync/, p);
   assert.match(ler('STATUS.md'), /v32\.6/);
-  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.6.md')));
+  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.7.md')));
 });
