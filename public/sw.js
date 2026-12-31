@@ -1,6 +1,6 @@
 // Minha Declaração de IR — service worker para build Vite / GitHub Pages
-var CACHE = "mdi-pwa-v32-react";
-var CORE_FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./IMG_6761.png", "./IMG_6762.png", "./IMG_6763.png"];
+var CACHE = "mdi-pwa-v32-1-icone-escuro";
+var CORE_FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(

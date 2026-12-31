@@ -1,0 +1,60 @@
+# STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
+
+Atualizado: 2026-12-31, v32.1 ícone escuro papel claro.
+
+## Já lido
+- Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
+  v4 (Vite, `base: './'`), deploy GitHub Pages via Actions em push na
+  main (`.github/workflows/deploy-pages.yml`: roda
+  `node --test test/untangle-minimo.test.js` e `npm run build` com
+  gate Salro ligado). A cópia local antiga v32 (monolito) NÃO é a
+  produção. AGENTS.md: tarefa vira issue, mudança em PR citando a
+  issue, deploy só depois de teste; dados do casal sagrados, nunca
+  apagar/migrar dado local; ¥/R$ separados; estimativa rotulada.
+- Ícones antigos: `IMG_6761.png` (Apple), `IMG_6762.png` (192),
+  `IMG_6763.png` (512 any+maskable) na raiz e em `public/`;
+  favicon `icon.svg` verde "IR/R$"; cache `mdi-pwa-v32-react`
+  (`public/sw.js`, o que vai ao dist) e `mdi-pwa-v32-ciclo1615`
+  (raiz, legado); versão exibida `APP_VERSION='32'`
+  (`src/lib/types.ts`), package 32.0.0. Não havia STATUS.md.
+
+## Decidido (Reges, 2026-12-31)
+- Ícone escuro papel claro aprovado (exemplo dos 6 ícones): fundo
+  `#090E1C`, isotipo `#FFF8EC`, faísca Meu IR Verde Pinheiro
+  `#0B7A55`. Autorização explícita 14:25 JST para processar os
+  repos e subir os PNGs apesar do alerta de risco.
+
+## Feito v32.1 (só ícone/tema/cache/versão; sem tocar em dados/lógica)
+- `icon-180.png` (Apple), `icon-192.png` + `icon-512.png` (any),
+  `icon-512-maskable.png` (respiro maior), favicon `icon.svg`
+  (PNG 192 embutido) + `icon-192.png` no dist do Pages.
+- `index.html`: apple-touch/favicon novos, theme `#090E1C`.
+  Manifest (raiz e `public/`): ícones novos, fundo/tema `#090E1C`.
+  SW (raiz e `public/`): cache `mdi-pwa-v32-1-icone-escuro`,
+  lista de arquivos com os ícones novos. `APP_VERSION='32.1'`,
+  package 32.1.0. Manual: `manual-meu-ir-v32.1.md`.
+  Teste: `test/icone-escuro.test.js`.
+- PNG binário (rota final, comprovada Manual v1.17.5/Central
+  v3.3.5): o push do conector só aceita texto UTF-8 e o GitHub App
+  não tem permissão de workflows neste repo (403, testado
+  2026-12-31), então os 4 PNGs NÃO vão binários no repo. Eles vivem
+  como payload base64 em `scripts/icones-base64.json` e
+  `scripts/gerar-icones.mjs` os escreve byte a byte no `dist/` a
+  cada build (`package.json`: `vite build && node
+  scripts/gerar-icones.mjs dist`), conferindo o SHA-256 de cada um
+  antes de escrever — hash errado derruba o build em vez de
+  publicar ícone errado. SHA-256: icon-180
+  `569ae401…c0245`, icon-192 `8709ec08…b5b3e`, icon-512
+  `eca6490e…119b`, icon-512-maskable `03d24298…cc32f` (completos
+  no gerador e no teste). A rota temporária anterior
+  (`tools/icone-escuro-v321/` + workflow de uso único) foi removida
+  e substituída por esta; não recriar. Não "consertar" subindo PNG
+  pelo conector sem conferir o hash do blob.
+
+## Falta / próximo
+- Conferir no iPhone após o deploy: abrir com internet; se o
+  atalho mantiver o ícone antigo, apagar só o atalho e readicionar
+  (dados intactos). Ícones antigos IMG_6761/62/63 ficam no repo
+  até limpeza aprovada.
+- Rollback: reverter o merge da v32.1 na main (o Actions republica
+  a v32); dados locais não são afetados em nenhum dos sentidos.
