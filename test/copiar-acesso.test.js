@@ -18,23 +18,23 @@ test('textoAcessoNuvem junta link+chave com aviso, vazio sem os dois', () => {
   assert.doesNotMatch(c, /console\./);
 });
 
-test('Ajustes tem Copiar acesso e Copiar token rotulados com aviso', () => {
+test('Ajustes sem botao grande: quadradinhos por campo (v32.8)', () => {
   const a = ler('src/components/tabs/AjustesTab.tsx');
-  assert.match(a, /Copiar acesso/);
-  assert.match(a, /aria-label="Copiar acesso da nuvem \(inclui a chave secreta: trate como senha\)"/);
-  assert.match(a, /disabled=\{!nvUrl\.trim\(\) \|\| !nvKey\.trim\(\)\}/);
-  assert.match(a, /Copiar token/);
-  assert.match(a, /Inclui a chave secreta: trate como senha, cole só onde confiar/);
+  assert.doesNotMatch(a, /Copiar acesso/);
+  assert.doesNotMatch(a, /Copiar chave brapi/);
+  for (const r of ['link do script', 'chave secreta', 'chave brapi'])
+    assert.match(a, new RegExp(`QuadradinhosCopiarColar rotulo="${r}"`));
+  assert.match(a, /os quadradinhos ao lado de cada campo copiam e colam só aquele campo/i);
   assert.doesNotMatch(a, /console\./);
 });
 
-test('campos seguem SecretInput mascarados; versao 32.7', () => {
+test('campos seguem SecretInput mascarados; versao 32.8', () => {
   const a = ler('src/components/tabs/AjustesTab.tsx');
   assert.match(a, /<SecretInput\s+id="nv-chave"/);
   assert.match(a, /<SecretInput\s+id="br-token"/);
-  assert.equal(JSON.parse(ler('package.json')).version, '32.7.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.6'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-7-brapi-junto-sync/, p);
-  assert.match(ler('STATUS.md'), /v32\.6/);
-  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.7.md')));
+  assert.equal(JSON.parse(ler('package.json')).version, '32.8.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.8'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-8-copiar-colar-quadradinhos/, p);
+  assert.match(ler('STATUS.md'), /v32\.8/);
+  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.8.md')));
 });

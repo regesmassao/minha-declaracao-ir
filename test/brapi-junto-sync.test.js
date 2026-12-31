@@ -14,15 +14,15 @@ test('cartao unico, brapi depois da chave secreta', () => {
 });
 test('mascarado com olho, copiar e ajuda, nunca logar', () => {
   assert.match(controls, /type=\{show \? 'text' : 'password'\}/);
-  assert.match(ajustes, /Copiar chave brapi/);
-  assert.match(ajustes, /Copiar acesso/);
+  assert.match(ajustes, /QuadradinhosCopiarColar rotulo="chave brapi"/);
+  assert.doesNotMatch(ajustes, /Copiar acesso/);
   assert.match(ajustes, /Como pegar a chave grátis/);
   assert.match(ajustes, /https:\/\/brapi\.dev/);
   assert.doesNotMatch(ajustes, /console\./);
 });
-test('salvar aparelho, versao/cache 32.7', () => {
+test('salvar aparelho, versao/cache 32.8', () => {
   assert.match(ajustes, /saveBrapiToken\(t\)/);
-  assert.match(fs.readFileSync(path.join(root,'src/lib/types.ts'),'utf8'), /APP_VERSION = '32\.7'/);
+  assert.match(fs.readFileSync(path.join(root,'src/lib/types.ts'),'utf8'), /APP_VERSION = '32\.8'/);
   for (const sw of ['sw.js','public/sw.js'])
-    assert.match(fs.readFileSync(path.join(root,sw),'utf8'), /mdi-pwa-v32-7-brapi-junto-sync/);
+    assert.match(fs.readFileSync(path.join(root,sw),'utf8'), /mdi-pwa-v32-8-copiar-colar-quadradinhos/);
 });

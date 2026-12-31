@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Cloud, Copy, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
+import { Cloud, Download, FileSpreadsheet, KeyRound, Upload } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
 import { assetById } from '@/lib/calculations';
 import {
@@ -11,13 +11,12 @@ import {
 } from '@/lib/cycle';
 import { downloadExcel } from '@/lib/excel';
 import { uid } from '@/lib/format';
-import { copiarTexto, textoAcessoNuvem } from '@/lib/copiarAcesso';
 import { loadSalroContaEmail } from '@/lib/storage';
 import { isSyncConfigured } from '@/lib/sync';
 import { APP_VERSION, TIPOS, type AppState, type AssetType } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input, Label, SecretInput, Select, Textarea } from '@/components/ui/controls';
+import { Input, Label, QuadradinhosCopiarColar, SecretInput, Select, Textarea } from '@/components/ui/controls';
 
 export function AjustesTab() {
   const {
@@ -62,25 +61,6 @@ export function AjustesTab() {
   const [nvKey, setNvKey] = useState(cloudConfig.key || '');
   const [nvMsg, setNvMsg] = useState('');
   const [nvBusy, setNvBusy] = useState(false);
-  const [copiado, setCopiado] = useState<'nuvem' | 'token' | null>(null);
-
-  const handleCopiarAcesso = async () => {
-    const texto = textoAcessoNuvem(nvUrl, nvKey);
-    if (!texto) { setNvMsg('Preencha link e chave primeiro para copiar o acesso.'); return; }
-    if (await copiarTexto(texto)) {
-      setCopiado('nuvem'); setTimeout(() => setCopiado(null), 2500);
-      showToast('Acesso copiado. Inclui a chave secreta: trate como senha, cole só onde confiar.');
-    } else showToast('Não consegui copiar neste aparelho. Toque em Mostrar e copie com cuidado.');
-  };
-
-  const handleCopiarToken = async () => {
-    const t = tokInput.trim();
-    if (!t) { showToast('Nenhum token para copiar.'); return; }
-    if (await copiarTexto(t)) {
-      setCopiado('token'); setTimeout(() => setCopiado(null), 2500);
-      showToast('Token copiado. Trate como senha, cole só onde confiar.');
-    } else showToast('Não consegui copiar neste aparelho.');
-  };
 
   const salroEmail = loadSalroContaEmail();
 
@@ -369,25 +349,38 @@ export function AjustesTab() {
           <CardContent className="space-y-3">
             <div>
               <Label htmlFor="nv-link">Link do script (…/exec)</Label>
-              <Input
-                id="nv-link"
-                type="text"
-                autoComplete="off"
-                placeholder="https://script.google.com/macros/s/…/exec"
-                value={nvUrl}
-                onChange={(e) => setNvUrl(e.target.value)}
-              />
+              <div className="flex gap-2">
+                <Input
+                  id="nv-link"
+                  type="text"
+                  autoComplete="off"
+                  className="flex-1 min-w-0"
+                  placeholder="https://script.google.com/macros/s/…/exec"
+                  value={nvUrl}
+                  onChange={(e) => setNvUrl(e.target.value)}
+                />
+                <QuadradinhosCopiarColar rotulo="link do script" valor={nvUrl}
+                  aoColar={setNvUrl} aoAvisar={showToast}
+                  mensagemColado="Link colado. Toque em Salvar link e chave." />
+              </div>
             </div>
             <div>
               <Label htmlFor="nv-chave">Chave secreta</Label>
-              <SecretInput
-                id="nv-chave"
-                label="chave secreta da nuvem"
-                data-salro-nao-ocultar
-                placeholder="Chave do script"
-                value={nvKey}
-                onChange={(e) => setNvKey(e.target.value)}
-              />
+              <div className="flex gap-2">
+                <div className="flex-1 min-w-0">
+                  <SecretInput
+                    id="nv-chave"
+                    label="chave secreta da nuvem"
+                    data-salro-nao-ocultar
+                    placeholder="Chave do script"
+                    value={nvKey}
+                    onChange={(e) => setNvKey(e.target.value)}
+                  />
+                </div>
+                <QuadradinhosCopiarColar rotulo="chave secreta" valor={nvKey} secreto
+                  aoColar={setNvKey} aoAvisar={showToast}
+                  mensagemColado="Chave secreta colada (mascarada). Toque em Salvar link e chave." />
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button size="sm" disabled={nvBusy} onClick={() => void handleSaveCloud()}>
@@ -401,17 +394,10 @@ export function AjustesTab() {
                 <Download className="w-3.5 h-3.5" />
                 Baixar
               </Button>
-              <Button size="sm" variant="secondary" disabled={!nvUrl.trim() || !nvKey.trim()}
-                onClick={() => void handleCopiarAcesso()}
-                aria-label="Copiar acesso da nuvem (inclui a chave secreta: trate como senha)"
-                title="Inclui a chave secreta: trate como senha, cole só onde confiar">
-                {copiado === 'nuvem' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiado === 'nuvem' ? 'Copiado' : 'Copiar acesso'}
-              </Button>
             </div>
             <p className="text-xs text-[var(--muted)]">
-              “Copiar acesso” copia link + chave juntos para colar em outro aparelho ou na Central.
-              Inclui a chave secreta: trate como senha e cole só onde confiar.
+              Os quadradinhos ao lado de cada campo copiam e colam só aquele campo:
+              o primeiro copia, o segundo cola. A chave secreta é como senha: cole só onde confiar.
             </p>
             <div className="border-t border-[var(--border)] pt-4 space-y-3">
             <div className="flex items-center gap-2">
@@ -423,14 +409,21 @@ export function AjustesTab() {
             </p>
             <div>
               <Label htmlFor="br-token">Chave brapi (cotações automáticas)</Label>
-              <SecretInput
-                id="br-token"
-                label="chave brapi"
-                data-salro-nao-ocultar
-                placeholder="Cole sua chave da brapi.dev"
-                value={tokInput}
-                onChange={(e) => setTokInput(e.target.value)}
-              />
+              <div className="flex gap-2">
+                <div className="flex-1 min-w-0">
+                  <SecretInput
+                    id="br-token"
+                    label="chave brapi"
+                    data-salro-nao-ocultar
+                    placeholder="Cole sua chave da brapi.dev"
+                    value={tokInput}
+                    onChange={(e) => setTokInput(e.target.value)}
+                  />
+                </div>
+                <QuadradinhosCopiarColar rotulo="chave brapi" valor={tokInput} secreto
+                  aoColar={setTokInput} aoAvisar={showToast}
+                  mensagemColado="Chave brapi colada (mascarada). Toque em Salvar chave brapi." />
+              </div>
             </div>
             <div className="flex flex-wrap gap-2">
               <Button
@@ -457,11 +450,6 @@ export function AjustesTab() {
                 }}
               >
                 Remover
-              </Button>
-              <Button size="sm" variant="secondary" onClick={() => void handleCopiarToken()} disabled={!tokInput.trim()}
-                aria-label="Copiar chave brapi (trate como senha)">
-                {copiado === 'token' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiado === 'token' ? 'Copiado' : 'Copiar chave brapi'}
               </Button>
             </div>
             <p className="text-xs text-[var(--muted)]">

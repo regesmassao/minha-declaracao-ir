@@ -1,4 +1,6 @@
-/* Copiar acesso (v32.6): monta o texto link+chave e copia sem exibir.
+/* Copiar/colar por campo (v32.8, #22): quadradinhos ao lado de cada
+   campo copiam/colam SO aquele campo, sem exibir. (v32.6 montava
+   link+chave juntos no botao grande removido a pedido do Reges.)
    O valor nunca vai para console, tela ou backup — só para a área de
    transferência, quando o dono toca no botão. Tratar como senha. */
 
@@ -35,5 +37,16 @@ export async function copiarTexto(texto: string): Promise<boolean> {
     return ok;
   } catch {
     return false;
+  }
+}
+
+export async function colarTexto(): Promise<string | null> {
+  try {
+    const t = await navigator.clipboard.readText();
+    return t ? t.trim() : '';
+  } catch {
+    /* leitura da area de transferencia negada/indisponivel (iOS pede
+       permissao): quem chama orienta colar manualmente no campo */
+    return null;
   }
 }

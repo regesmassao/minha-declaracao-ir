@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.7 chave brapi junto da sincronização (issue #18).
+Atualizado: 2026-12-31, v32.8 quadradinhos copiar/colar por campo (issue #22).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -156,3 +156,22 @@ Atualizado: 2026-12-31, v32.7 chave brapi junto da sincronização (issue #18).
 - Versão 32.7, cache mdi-pwa-v32-7-brapi-junto-sync, manual
   manual-meu-ir-v32.7.md, teste test/brapi-junto-sync.test.js.
 - Dados/sync/login intactos. Rollback: reverter merge v32.7.
+
+## v32.8 (2026-12-31, #22) — quadradinhos copiar/colar por campo
+- Reges: botão azul gigantão "Copiar acesso" fora. Ajustes →
+  Sincronização e cotações automáticas: dois quadradinhos pequenos
+  (38px, copiar = dois quadrados, colar = prancheta) ao lado de CADA
+  campo — link do script, chave secreta e chave brapi. Copia/cola só
+  aquele campo (clipboard write/read + fallback manual toque-e-segure),
+  aria-label/title por campo, aviso tratar como senha ao copiar
+  chave/brapi, mascarado+olho mantidos, valor nunca exibido/logado.
+  Botões "Copiar acesso" e "Copiar chave brapi" removidos; Salvar/
+  Enviar/Baixar/Remover e ajuda brapi intactos. Regra da casa nova:
+  campo que pode precisar copiar/colar nasce com quadradinhos, sem
+  botão/cartão grande escrito.
+- Versão 32.8, cache mdi-pwa-v32-8-copiar-colar-quadradinhos, manual
+  manual-meu-ir-v32.8.md, teste test/copiar-colar-quadradinhos.test.js
+  (+ copiar-acesso/brapi atualizados; asserts APP_VERSION defasados
+  32.6 corrigidos p/ 32.8).
+- Dados/sync/login intactos (nenhuma chave tocada; colar só preenche
+  o campo, salvar continua manual). Rollback: reverter merge v32.8.
