@@ -58,3 +58,12 @@ Atualizado: 2026-12-31, v32.1 ícone escuro papel claro.
   até limpeza aprovada.
 - Rollback: reverter o merge da v32.1 na main (o Actions republica
   a v32); dados locais não são afetados em nenhum dos sentidos.
+
+## v32.2 (2026-12-31, #9) — atalho iOS 404
+- Causa: Vite emite manifest linkado em `assets/manifest-*.webmanifest`;
+  `start_url: ./index.html`, `scope: ./` e ícones relativos resolviam
+  para `/minha-declaracao-ir/assets/...` (404), embora a raiz abrisse.
+- Correção: manifest raiz+public com `start_url`/`scope`
+  `/minha-declaracao-ir/` e ícones absolutos; cache
+  `mdi-pwa-v32-2-manifest-start-url`; versão 32.2; teste novo.
+- Dados locais intactos. Rollback: reverter merge v32.2.

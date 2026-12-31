@@ -61,12 +61,12 @@ test('manifest (public e raiz iguais) declara any + maskable escuros', () => {
   assert.equal(m.background_color, '#090E1C');
   assert.equal(m.theme_color, '#090E1C');
   const chaves = m.icons.map((i) => `${i.purpose}:${i.sizes}:${i.src}`);
-  for (const c of ['any:192x192:icon-192.png', 'any:512x512:icon-512.png',
-    'maskable:512x512:icon-512-maskable.png']) {
+  for (const c of ['any:192x192:/minha-declaracao-ir/icon-192.png', 'any:512x512:/minha-declaracao-ir/icon-512.png',
+    'maskable:512x512:/minha-declaracao-ir/icon-512-maskable.png']) {
     assert.ok(chaves.includes(c), `manifest sem ${c}`);
   }
   for (const i of m.icons) {
-    assert.ok(payload[i.src], `manifest aponta para ${i.src} sem payload no build`);
+    assert.ok(payload[i.src.split('/').pop()], `manifest aponta para ${i.src} sem payload no build`);
   }
 });
 
@@ -79,16 +79,16 @@ test('index aponta apple-touch 180, favicon e tema escuros', () => {
 
 test('cache do service worker subiu e lista os ícones novos (raiz e public)', () => {
   for (const p of ['public/sw.js', 'sw.js']) {
-    assert.match(ler(p), /mdi-pwa-v32-1-icone-escuro/, p);
+    assert.match(ler(p), /mdi-pwa-v32-2-manifest-start-url/, p);
     for (const nome of Object.keys(TAMANHOS)) {
       assert.ok(ler(p).includes(`./${nome}`), `${p} sem ${nome}`);
     }
   }
 });
 
-test('versão 32.1 consistente (package e APP_VERSION)', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.1.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.1'/);
+test('versão 32.2 consistente (package e APP_VERSION)', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.2.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.2'/);
 });
 
 test('icon.svg (public e raiz iguais) embute o mesmo PNG 192 do payload', () => {
@@ -100,4 +100,11 @@ test('icon.svg (public e raiz iguais) embute o mesmo PNG 192 do payload', () => 
 test('rota temporária antiga removida (sem tools/ nem workflow de uso único)', () => {
   assert.ok(!fs.existsSync(path.join(raiz, 'tools/icone-escuro-v321')));
   assert.ok(!fs.existsSync(path.join(raiz, '.github/workflows/icone-escuro-v321.yml')));
+});
+
+test('manifest start_url/scope absolutos (atalho iOS nao cai em assets/ 404)', () => {
+  const m = JSON.parse(ler('public/manifest.webmanifest'));
+  assert.equal(m.start_url, '/minha-declaracao-ir/');
+  assert.equal(m.scope, '/minha-declaracao-ir/');
+  for (const i of m.icons) assert.ok(i.src.startsWith('/minha-declaracao-ir/icon-'), i.src);
 });
