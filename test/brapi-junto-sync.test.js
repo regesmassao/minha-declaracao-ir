@@ -20,9 +20,9 @@ test('mascarado com olho, copiar e ajuda, nunca logar', () => {
   assert.match(ajustes, /https:\/\/brapi\.dev/);
   assert.doesNotMatch(ajustes, /console\./);
 });
-test('salvar aparelho, versao/cache 32.11', () => {
+test('salvar aparelho, versao/cache 32.12', () => {
   assert.match(ajustes, /saveBrapiToken\(t\)/);
-  assert.match(fs.readFileSync(path.join(root,'src/lib/types.ts'),'utf8'), /APP_VERSION = '32\.11'/);
+  assert.match(fs.readFileSync(path.join(root,'src/lib/types.ts'),'utf8'), /APP_VERSION = '32\.12'/);
   for (const sw of ['sw.js','public/sw.js'])
-    assert.match(fs.readFileSync(path.join(root,sw),'utf8'), /mdi-pwa-v32-11-isotipo-oficial/);
+    assert.match(fs.readFileSync(path.join(root,sw),'utf8'), /mdi-pwa-v32-12-rodape-centro/);
 });

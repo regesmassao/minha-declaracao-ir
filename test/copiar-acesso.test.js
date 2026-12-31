@@ -28,13 +28,13 @@ test('Ajustes sem botao grande: quadradinhos por campo (v32.8)', () => {
   assert.doesNotMatch(a, /console\./);
 });
 
-test('campos seguem SecretInput mascarados; versao 32.11', () => {
+test('campos seguem SecretInput mascarados; versao 32.12', () => {
   const a = ler('src/components/tabs/AjustesTab.tsx');
   assert.match(a, /<SecretInput\s+id="nv-chave"/);
   assert.match(a, /<SecretInput\s+id="br-token"/);
-  assert.equal(JSON.parse(ler('package.json')).version, '32.11.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.11'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-11-isotipo-oficial/, p);
+  assert.equal(JSON.parse(ler('package.json')).version, '32.12.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.12'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-12-rodape-centro/, p);
   assert.match(ler('STATUS.md'), /v32\.9/);
-  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.11.md')));
+  assert.ok(fs.existsSync(path.join(raiz, 'manual-meu-ir-v32.12.md')));
 });
