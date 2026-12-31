@@ -10,7 +10,7 @@ export const Label = React.forwardRef<
   <label
     ref={ref}
     className={cn(
-      'block text-xs font-semibold text-[var(--muted)] mb-1.5',
+      'block text-sm font-semibold text-[var(--muted)] mb-1.5',
       className,
     )}
     {...props}
@@ -25,7 +25,7 @@ export const Input = React.forwardRef<
   <input
     ref={ref}
     className={cn(
-      'w-full min-h-[46px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors duration-150 focus-visible:outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25 disabled:opacity-50',
+      'w-full min-h-[52px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--ink)] placeholder:text-[var(--faint)] transition-colors duration-150 focus-visible:outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25 disabled:opacity-50',
       className,
     )}
     {...props}
@@ -68,7 +68,7 @@ export function SecretInput({
         aria-controls={id}
         aria-pressed={show}
         aria-label={`${show ? 'Ocultar' : 'Mostrar'} ${label}`}
-        className="inline-flex min-h-[46px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-sm font-semibold text-[var(--ink)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25"
+        className="inline-flex min-h-[52px] shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3 text-sm font-semibold text-[var(--ink)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25"
       >
         {show ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
         <span>{show ? 'Ocultar' : 'Mostrar'}</span>
@@ -99,7 +99,7 @@ export const Select = React.forwardRef<
   <select
     ref={ref}
     className={cn(
-      'w-full min-h-[46px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--ink)] transition-colors duration-150 focus-visible:outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25 disabled:opacity-50',
+      'w-full min-h-[52px] rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-[16px] text-[var(--ink)] transition-colors duration-150 focus-visible:outline-none focus-visible:border-[var(--accent)] focus-visible:ring-2 focus-visible:ring-[var(--accent)]/25 disabled:opacity-50',
       className,
     )}
     {...props}
@@ -129,7 +129,7 @@ export function Progress({
       aria-valuemax={100}
       aria-valuenow={Number(clamped.toFixed(1))}
       className={cn(
-        'h-2.5 w-full overflow-hidden rounded-full bg-[var(--track)]',
+        'h-3 w-full overflow-hidden rounded-full bg-[var(--track)]',
         className,
       )}
     >
@@ -183,7 +183,7 @@ export function ConfirmDialog({
         <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 dark:bg-white/20 sm:hidden" />
         <h3
           id="salro-dialog-title"
-          className="text-base font-bold text-[var(--ink-strong)]"
+          className="text-lg font-bold text-[var(--ink-strong)]"
         >
           {title}
         </h3>

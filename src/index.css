@@ -6,15 +6,15 @@
   --color-salro-navy: #091835;
   --color-salro-navy-soft: #1b2a4a;
   --color-salro-cream: #fbe5bf;
-  --color-salro-paper: #f7f3ea;
+  --color-salro-paper: #fff8ec;
   --color-salro-copper: #cd9264;
   --color-salro-pine: #0b7a55;
 }
 
 :root {
-  --bg: #f4f4f6;
-  --surface: #ffffff;
-  --surface-subtle: #f7f7fa;
+  --bg: #fff8ec;
+  --surface: #fffdf8;
+  --surface-subtle: #fff1d6;
   --ink: #1b2a4a;
   --ink-strong: #091835;
   --muted: rgba(9, 24, 53, 0.62);
@@ -53,6 +53,7 @@
 
 @layer base {
   html {
+    font-size: 17px;
     -webkit-text-size-adjust: 100%;
     font-family: var(--font-sans);
     background-color: var(--bg);

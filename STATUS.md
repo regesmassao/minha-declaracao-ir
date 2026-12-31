@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.4 login memorizado só na primeira vez.
+Atualizado: 2026-12-31, v32.5 padrão OJO (hero gigante, papel claro, início curto).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -103,3 +103,27 @@ Atualizado: 2026-12-31, v32.4 login memorizado só na primeira vez.
   (comportamento vm: offline abre, 500 não desloga, 401 trava).
 - Dados do casal intactos, nenhuma migração. Rollback: reverter o
   merge da v32.4 (Actions republica a v32.3).
+
+## v32.5 (2026-12-31) — padrão OJO (aprovado no Salário V6.7.12)
+- Hero benefício gigante: "Quanto você tem hoje · Patrimônio total ·
+  ESTIMATIVA", clamp 44–64px, faixa Verde Pinheiro #0B7A55 no topo do
+  cartão marinho; verde dinheiro #4ADE80 só no total positivo,
+  vermelho #F87171 no negativo e na diferença negativa (diferença
+  positiva volta ao creme; % da meta não é mais pintada pelo acento —
+  acento nunca pinta valor).
+- Papel claro #FFF8EC (surface #FFFDF8), cartões sem sombra, fonte
+  base 17px, botões 58px, campos/olho de segredo 52px, abas 68px com
+  indicador pinheiro, olho Ocultar/Mostrar rotulado visível 48px.
+- Início curto: atalhos (operação/provento/Declaração/cotações) +
+  4 janelinhas na frente e dobra "Ver tudo da carteira" com as 11
+  preservadas. Zero função removida: dados locais mdi-v1, backup/
+  sync, token brapi e chave mascarados com olho, olho ocultar
+  valores, login memorizado v32.4 e manifest start_url absoluto
+  /minha-declaracao-ir/ intactos (gate.js/manifest não tocados).
+- Versão 32.5, cache mdi-pwa-v32-5-ojo, manual manual-meu-ir-v32.5.md,
+  teste test/ojo-v325.test.js. Testes legados ciclo/hubs/mutation já
+  falhavam antes (miram o monolito antigo); relevantes verdes.
+- Foto antes/depois (valores fictícios) e FIGMA-NOTA.md em
+  goals/novas-fontes-de-renda-online/files/meu-ir-antes-depois-2026-12-31/.
+- Rollback: reverter o merge da v32.5 (Actions republica a v32.4);
+  dados locais não são afetados em nenhum dos sentidos.
