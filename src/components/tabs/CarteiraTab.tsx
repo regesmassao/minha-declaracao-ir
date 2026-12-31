@@ -234,9 +234,9 @@ export function CarteiraTab() {
     <div className="space-y-6">
       {/* Hero Patrimônio + Meta lado a lado no desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-7 rounded-3xl bg-[#091835] text-[#FFF8EC] p-6 sm:p-7 border-t-4 border-t-[#0B7A55] border border-[#1B2A4A] flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-3xl bg-[#091835] text-[#FFFCF5] p-6 sm:p-7 border-t-4 border-t-[#0B7A55] border border-[#1B2A4A] flex flex-col justify-between">
           <div>
-            <p className="text-[15px] font-semibold text-[#FBE5BF]">
+            <p className="text-[15px] font-semibold text-[#FFFCF5]">
               Quanto você tem hoje · Patrimônio total · ESTIMATIVA
             </p>
             <p
@@ -247,32 +247,32 @@ export function CarteiraTab() {
               {maskText(fmt(totMerc))}
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-white/10 space-y-2 text-base text-[#FFF8EC]/90 tabular-nums">
+          <div className="mt-5 pt-4 border-t border-white/10 space-y-2 text-base text-[#FFFCF5]/90 tabular-nums">
             {ids.length > 0 ? (
               <>
                 <p className="flex items-center gap-1.5 font-semibold">
                   {difM >= 0 ? (
-                    <ArrowUpRight className="w-5 h-5 text-[#FFF8EC] shrink-0" />
+                    <ArrowUpRight className="w-5 h-5 text-[#FFFCF5] shrink-0" />
                   ) : (
                     <ArrowDownRight className="w-5 h-5 text-[#F87171] shrink-0" />
                   )}
-                  <span className={difM >= 0 ? 'text-[#FFF8EC]' : 'text-[#F87171]'}>
+                  <span className={difM >= 0 ? 'text-[#FFFCF5]' : 'text-[#F87171]'}>
                     {difM >= 0 ? '+' : ''}
                     {maskText(fmt(difM))} ({maskText(pct(difMPct))})
                   </span>
-                  <span className="font-normal text-[#F7F3EA]/65">vs custo</span>
+                  <span className="font-normal text-[#FFFCF5]/65">vs custo</span>
                 </p>
-                <p className="text-sm text-[#FFF8EC]/80">
+                <p className="text-sm text-[#FFFCF5]/80">
                   Custo {maskText(fmt(totalCusto))} · {ids.length} {ids.length === 1 ? 'ativo' : 'ativos'}
                   {semCot > 0 ? ` · ${semCot} sem cotação (pelo custo)` : ''}
                 </p>
-                <p className="text-sm text-[#FFF8EC]/80">
+                <p className="text-sm text-[#FFFCF5]/80">
                   Proventos: média {maskText(fmt(mediaProv))}/mês · DY 12m {maskText(pct(dyC))} sobre custo
                 </p>
               </>
             ) : (
               <div className="space-y-3">
-                <p className="text-sm text-[#F7F3EA]/80">
+                <p className="text-sm text-[#FFFCF5]/80">
                   Nenhuma operação lançada ainda. Comece registrando sua primeira compra.
                 </p>
                 <Button

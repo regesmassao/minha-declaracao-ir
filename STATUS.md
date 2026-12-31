@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.8 quadradinhos copiar/colar por campo (issue #22).
+Atualizado: 2026-12-31, v32.9 papel quase branco quente #FFFCF5 (sem bege/creme).
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -175,3 +175,6 @@ Atualizado: 2026-12-31, v32.8 quadradinhos copiar/colar por campo (issue #22).
   32.6 corrigidos p/ 32.8).
 - Dados/sync/login intactos (nenhuma chave tocada; colar só preenche
   o campo, salvar continua manual). Rollback: reverter merge v32.8.
+
+## Feito v32.9 (2026-12-31)
+- Papel #FFFCF5 em tokens e textos sobre marinho; bege/creme removidos, sem grade. Verde-pinheiro acento, pouco dourado. Só cor/versão; dado/login/chave intactos. Deploy Actions no merge main.
