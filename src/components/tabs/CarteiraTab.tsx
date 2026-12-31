@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import {
   AlertTriangle,
+  ArrowLeftRight,
   ArrowDownRight,
   ArrowUpRight,
   Bell,
@@ -9,6 +10,7 @@ import {
   ChevronDown,
   ChevronRight,
   Coins,
+  FileText,
   Landmark,
   Layers,
   PencilLine,
@@ -92,6 +94,7 @@ export function CarteiraTab() {
     state.meta2mAtual != null ? String(state.meta2mAtual) : '',
   );
   const [autoRunReb, setAutoRunReb] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false);
 
   const summary = buildPositionSummary(state);
   const {
@@ -231,35 +234,39 @@ export function CarteiraTab() {
     <div className="space-y-6">
       {/* Hero Patrimônio + Meta lado a lado no desktop */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-        <div className="lg:col-span-7 rounded-3xl bg-[#091835] text-[#F7F3EA] p-6 sm:p-7 border border-[#1B2A4A] shadow-[0_12px_32px_rgba(9,24,53,0.18)] flex flex-col justify-between">
+        <div className="lg:col-span-7 rounded-3xl bg-[#091835] text-[#FFF8EC] p-6 sm:p-7 border-t-4 border-t-[#0B7A55] border border-[#1B2A4A] flex flex-col justify-between">
           <div>
-            <p className="text-xs font-medium text-[#F7F3EA]/70">
-              Patrimônio total · ESTIMATIVA
+            <p className="text-[15px] font-semibold text-[#FBE5BF]">
+              Quanto você tem hoje · Patrimônio total · ESTIMATIVA
             </p>
-            <p className="mt-2 text-4xl sm:text-[42px] font-extrabold tracking-tight text-[#FBE5BF] tabular-nums leading-none">
+            <p
+              className={`mt-2 text-[clamp(44px,12vw,64px)] font-extrabold tracking-tight tabular-nums leading-[0.95] ${
+                totMerc < 0 ? 'text-[#F87171]' : 'text-[#4ADE80]'
+              }`}
+            >
               {maskText(fmt(totMerc))}
             </p>
           </div>
-          <div className="mt-5 pt-4 border-t border-white/10 space-y-1.5 text-sm text-[#F7F3EA]/85 tabular-nums">
+          <div className="mt-5 pt-4 border-t border-white/10 space-y-2 text-base text-[#FFF8EC]/90 tabular-nums">
             {ids.length > 0 ? (
               <>
                 <p className="flex items-center gap-1.5 font-semibold">
                   {difM >= 0 ? (
-                    <ArrowUpRight className="w-4 h-4 text-[#4ade80] shrink-0" />
+                    <ArrowUpRight className="w-5 h-5 text-[#FFF8EC] shrink-0" />
                   ) : (
-                    <ArrowDownRight className="w-4 h-4 text-[#f87171] shrink-0" />
+                    <ArrowDownRight className="w-5 h-5 text-[#F87171] shrink-0" />
                   )}
-                  <span className={difM >= 0 ? 'text-[#4ade80]' : 'text-[#f87171]'}>
+                  <span className={difM >= 0 ? 'text-[#FFF8EC]' : 'text-[#F87171]'}>
                     {difM >= 0 ? '+' : ''}
                     {maskText(fmt(difM))} ({maskText(pct(difMPct))})
                   </span>
                   <span className="font-normal text-[#F7F3EA]/65">vs custo</span>
                 </p>
-                <p className="text-xs text-[#F7F3EA]/70">
+                <p className="text-sm text-[#FFF8EC]/80">
                   Custo {maskText(fmt(totalCusto))} · {ids.length} {ids.length === 1 ? 'ativo' : 'ativos'}
                   {semCot > 0 ? ` · ${semCot} sem cotação (pelo custo)` : ''}
                 </p>
-                <p className="text-xs text-[#F7F3EA]/70">
+                <p className="text-sm text-[#FFF8EC]/80">
                   Proventos: média {maskText(fmt(mediaProv))}/mês · DY 12m {maskText(pct(dyC))} sobre custo
                 </p>
               </>
@@ -284,11 +291,11 @@ export function CarteiraTab() {
         <Card className="lg:col-span-5 flex flex-col justify-between">
           <CardContent className="space-y-3">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-sm font-bold text-[var(--ink-strong)]">
+              <span className="text-base font-bold text-[var(--ink-strong)]">
                 Sua meta: {maskText(fmt(metaObj))}
               </span>
               {temAtual && (
-                <span className="text-lg font-extrabold text-[#0B7A55] dark:text-[#4ade80] tabular-nums">
+                <span className="text-xl font-extrabold text-[var(--ink-strong)] tabular-nums">
                   {maskText(formatarPorcento(atualSalvo, metaObj) || '')}
                 </span>
               )}
@@ -296,24 +303,24 @@ export function CarteiraTab() {
 
             {temAtual ? (
               <div className="space-y-2">
-                <p className="text-2xl font-bold text-[var(--ink-strong)] tabular-nums">
+                <p className="text-[32px] leading-none font-extrabold text-[var(--ink-strong)] tabular-nums">
                   {maskText(fmt(atualSalvo))}
                 </p>
                 <Progress value={metaPct} label="Progresso da sua meta" />
-                <p className="text-xs text-[var(--muted)] tabular-nums">
+                <p className="text-sm text-[var(--muted)] tabular-nums">
                   {faltaMeta > 0
                     ? `Faltam ${maskText(fmt(faltaMeta))} para a meta.`
                     : 'Meta atingida.'}
                 </p>
               </div>
             ) : (
-              <p className="text-xs leading-relaxed text-[var(--muted)]">
+              <p className="text-sm leading-relaxed text-[var(--muted)]">
                 Sem valor digitado, sem barra: a porcentagem oficial aparece quando você informar quanto já tem guardado.
               </p>
             )}
 
             {formatarPorcento(totMerc, metaObj) && (
-              <p className="text-xs text-[var(--muted)] tabular-nums">
+              <p className="text-sm text-[var(--muted)] tabular-nums">
                 Pela carteira (ESTIMATIVA): {maskText(fmt(totMerc))} ·{' '}
                 {maskText(formatarPorcento(totMerc, metaObj)!)} da meta.
               </p>
@@ -322,7 +329,7 @@ export function CarteiraTab() {
             <button
               type="button"
               onClick={() => setMetaOpen((o) => !o)}
-              className="flex items-center gap-1.5 text-xs font-semibold text-[var(--ink-strong)] hover:text-[#0B7A55] dark:hover:text-[#4ade80] pt-1 cursor-pointer"
+              className="flex items-center gap-1.5 min-h-[48px] text-sm font-semibold text-[var(--ink-strong)] pt-1 cursor-pointer"
             >
               {metaOpen ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
               Definir meta e valor atual
@@ -404,6 +411,33 @@ export function CarteiraTab() {
         </Card>
       </div>
 
+      {/* Atalhos do Início (toque grande, direto ao ponto) */}
+      <nav aria-label="Atalhos rápidos" className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { label: 'Lançar operação', icon: ArrowLeftRight, go: () => setTab('operacoes') },
+          { label: 'Lançar provento', icon: Coins, go: () => setTab('proventos') },
+          { label: 'Declaração', icon: FileText, go: () => setTab('declaracao') },
+          {
+            label: 'Atualizar cotações',
+            icon: RefreshCw,
+            go: () => {
+              setAutoRunReb(false);
+              setActivePanel('atualizar');
+            },
+          },
+        ].map(({ label, icon: Icon, go }) => (
+          <button
+            key={label}
+            type="button"
+            onClick={go}
+            className="flex items-center gap-3 rounded-2xl bg-[var(--surface)] border border-[var(--border)] p-4 min-h-[72px] text-left text-base font-semibold text-[var(--ink-strong)] cursor-pointer active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A55]"
+          >
+            <Icon className="w-6 h-6 shrink-0 text-[#0B7A55] dark:text-[#4ade80]" strokeWidth={2} />
+            {label}
+          </button>
+        ))}
+      </nav>
+
       {/* Alertas discretos */}
       {(showBackupAlert || alertas.length > 0) && (
         <div className="space-y-2">
@@ -440,7 +474,7 @@ export function CarteiraTab() {
             <p className="text-[15px] font-bold text-[var(--ink-strong)]">
               Você já fez o aporte deste {cicloCloseDay ? 'período' : 'mês'}?
             </p>
-            <p className="text-xs leading-relaxed text-[var(--muted)] tabular-nums">
+            <p className="text-sm leading-relaxed text-[var(--muted)] tabular-nums">
               Aporte configurado: <strong className="text-[var(--ink-strong)]">{maskText(fmt(rebAporte))}</strong>
               {formatarPorcento(rebAporte, totMerc)
                 ? ` (${maskText(formatarPorcento(rebAporte, totMerc)!)} do patrimônio, ESTIMATIVA)`
@@ -476,10 +510,10 @@ export function CarteiraTab() {
       {/* Alocação por classe (2x2 mobile, 4 col desktop) */}
       <section className="space-y-3">
         <div>
-          <h2 className="text-[17px] font-bold tracking-tight text-[var(--ink-strong)]">
+          <h2 className="text-[20px] font-bold tracking-tight text-[var(--ink-strong)]">
             Alocação por classe
           </h2>
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-sm text-[var(--muted)]">
             Toque em uma classe para abrir os ativos. Porcentagem sobre o total investido (a custo).
           </p>
         </div>
@@ -495,18 +529,18 @@ export function CarteiraTab() {
                 type="button"
                 aria-expanded={active}
                 onClick={() => setSelectedClass(active ? null : tp)}
-                className={`rounded-2xl bg-[var(--surface)] p-4 text-left border transition-all duration-150 cursor-pointer flex flex-col gap-1.5 min-h-[112px] ${
+                className={`rounded-2xl bg-[var(--surface)] p-4 text-left border transition-all duration-150 cursor-pointer flex flex-col gap-1.5 min-h-[132px] ${
                   active
                     ? 'border-[#0B7A55] ring-2 ring-[#0B7A55]/25'
                     : 'border-[var(--border-soft)] hover:border-[var(--border)]'
                 }`}
               >
                 <Icon className="w-5 h-5 text-[#0B7A55] dark:text-[#4ade80]" strokeWidth={2} />
-                <span className="text-xs font-semibold text-[var(--muted)]">{CLASSES[tp]}</span>
-                <span className="text-2xl font-extrabold text-[var(--ink-strong)] tabular-nums leading-none">
+                <span className="text-sm font-semibold text-[var(--muted)]">{CLASSES[tp]}</span>
+                <span className="text-[28px] font-extrabold text-[var(--ink-strong)] tabular-nums leading-none">
                   {maskText(pc || '—')}
                 </span>
-                <span className="text-[11px] text-[var(--muted)] tabular-nums mt-0.5">
+                <span className="text-[13px] text-[var(--muted)] tabular-nums mt-0.5">
                   {maskText(fmt(porTipoCusto[tp]))} · {qtdTipo[tp]} {qtdTipo[tp] === 1 ? 'ativo' : 'ativos'}
                 </span>
               </button>
@@ -568,7 +602,7 @@ export function CarteiraTab() {
                         </button>
 
                         {isOpen && (
-                          <div className="mt-2.5 rounded-xl bg-[var(--surface-subtle)] p-3 text-xs leading-relaxed text-[var(--muted)] space-y-1 tabular-nums">
+                          <div className="mt-2.5 rounded-xl bg-[var(--surface-subtle)] p-3 text-sm leading-relaxed text-[var(--muted)] space-y-1 tabular-nums">
                             {d.quote?.nome && (
                               <p className="font-semibold text-[var(--ink-strong)]">{d.quote.nome}</p>
                             )}
@@ -611,16 +645,16 @@ export function CarteiraTab() {
       {/* Mais da carteira (lista agrupada estilo iOS no mobile, grid 3 col no desktop) */}
       <section className="space-y-3">
         <div>
-          <h2 className="text-[17px] font-bold tracking-tight text-[var(--ink-strong)]">
+          <h2 className="text-[20px] font-bold tracking-tight text-[var(--ink-strong)]">
             Mais da carteira
           </h2>
-          <p className="text-xs text-[var(--muted)]">
+          <p className="text-sm text-[var(--muted)]">
             Análises, cotações, dividendos e ferramentas de aporte.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-          {JANELINHAS.map((j) => {
+          {(maisAberto ? JANELINHAS : JANELINHAS.slice(0, 4)).map((j) => {
             const Icon = j.icon;
             return (
               <button
@@ -630,20 +664,33 @@ export function CarteiraTab() {
                   setAutoRunReb(false);
                   setActivePanel(j.id);
                 }}
-                className="flex items-center gap-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] p-3.5 text-left transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-subtle)] active:scale-[0.99] cursor-pointer min-h-[64px]"
+                className="flex items-center gap-3.5 rounded-2xl bg-[var(--surface)] border border-[var(--border-soft)] p-4 text-left transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-subtle)] active:scale-[0.99] cursor-pointer min-h-[76px]"
               >
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-subtle)] text-[#0B7A55] dark:text-[#4ade80]">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--surface-subtle)] text-[#0B7A55] dark:text-[#4ade80]">
                   <Icon className="w-5 h-5" strokeWidth={2} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-[var(--ink-strong)] truncate">{j.title}</p>
-                  <p className="text-xs text-[var(--muted)] truncate">{j.subtitle}</p>
+                  <p className="text-base font-semibold text-[var(--ink-strong)]">{j.title}</p>
+                  <p className="text-sm text-[var(--muted)]">{j.subtitle}</p>
                 </div>
                 <ChevronRight className="w-4 h-4 text-[var(--faint)] shrink-0" />
               </button>
             );
           })}
         </div>
+        <button
+          type="button"
+          aria-expanded={maisAberto}
+          onClick={() => setMaisAberto((o) => !o)}
+          className="w-full flex items-center justify-center gap-2 rounded-2xl border border-[var(--border)] bg-[var(--surface)] min-h-[60px] px-4 text-base font-semibold text-[var(--ink-strong)] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0B7A55]"
+        >
+          {maisAberto ? 'Mostrar menos' : `Ver tudo da carteira (${JANELINHAS.length - 4} a mais)`}
+          {maisAberto ? (
+            <ChevronDown className="w-5 h-5 text-[#0B7A55] dark:text-[#4ade80]" />
+          ) : (
+            <ChevronRight className="w-5 h-5 text-[#0B7A55] dark:text-[#4ade80]" />
+          )}
+        </button>
       </section>
     </div>
   );
