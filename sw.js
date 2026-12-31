@@ -1,6 +1,6 @@
 // Minha Declaração de IR — service worker (página: rede primeiro; demais arquivos: cache primeiro)
-var CACHE = "mdi-pwa-v32-ciclo1615";
-var FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./IMG_6762.png", "./IMG_6763.png", "./IMG_6761.png"];
+var CACHE = "mdi-pwa-v32-1-icone-escuro";
+var FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
