@@ -1,6 +1,6 @@
 // Minha Declaração de IR — service worker para build Vite / GitHub Pages
-var CACHE = "mdi-pwa-v32-12-rodape-centro";
-var CORE_FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
+var CACHE = "mdi-pwa-v32-13-aviso-atualizacao";
+var CORE_FILES = ["./", "./index.html", "./gate.js", "./aviso-atualizacao.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -29,6 +29,7 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return;
   if (new URL(e.request.url).origin !== self.location.origin) return;
+  if (/\/versao\.json$/.test(new URL(e.request.url).pathname)) return; // aviso de atualização: sempre rede, nunca cache
   var url = e.request.url;
   var ehPagina = e.request.mode === "navigate" || url.indexOf("index.html") >= 0 || url.replace(/\?.*$/, "").slice(-1) === "/";
   if (ehPagina) {

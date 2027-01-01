@@ -1,6 +1,6 @@
 # STATUS — Salro Meu IR (ler primeiro; evita reler tudo; nunca bloqueia publicar)
 
-Atualizado: 2026-12-31, v32.12 rodapé centrado padrão Manual.
+Atualizado: 2027-01-01, v32.13 aviso opcional de atualização.
 
 ## Já lido
 - Repo main 66f2f93 (2026-12-29): produção React/TypeScript/Tailwind
@@ -225,3 +225,30 @@ Atualizado: 2026-12-31, v32.12 rodapé centrado padrão Manual.
   intactos, zero função removida. Rollback: reverter merge v32.12
   (Actions republica a v32.11).
 - Falta: conferência do Reges no iPhone; Figma.
+
+## v32.13 (2027-01-01) — aviso opcional de atualização
+- Reges: avisar quem usa versão anterior, sem forçar, linguagem
+  leigo/idoso, dados seguros (igual nos 6 apps). Novo
+  `public/aviso-atualizacao.js` (raiz igual, legado) +
+  `public/versao.json`: ao abrir, ao voltar para a aba e a cada 30 min
+  busca `./versao.json` sem cache; versão publicada maior = banner no
+  topo (papel #FFFCF5, marinho, Verde Pinheiro #0B7A55 só detalhe,
+  botões >=52px) "Tem uma versão nova do Meu IR", dados continuam
+  salvos neste aparelho, "Atualizar agora" (recarrega com
+  ?atualizado=<versao>) ou "Agora não" (avisa de novo só depois de
+  3 dias para aquela versão; versão ainda mais nova avisa na hora;
+  dispensa em `salro-aviso-atualizacao-meu-ir`). Nunca apaga/migra
+  dado, nunca força; sem internet = silêncio.
+- `index.html` carrega o aviso (defer, relativo p/ subpath); SW (raiz e
+  public) guarda o aviso no cache novo e NÃO cacheia `versao.json`
+  (importante aqui: o resto é cache-first). Versão 32.13 (package
+  32.13.0, APP_VERSION), cache mdi-pwa-v32-13-aviso-atualizacao,
+  manual manual-meu-ir-v32.13.md, teste test/aviso-atualizacao.test.js
+  (+ pins antigos atualizados).
+- Limite honesto: versão antiga sem este código não mostra o banner
+  desta vez (página network-first já traz a nova ao abrir com
+  internet); daqui em diante toda versão futura avisa dentro do app.
+- Dados/login/chave/preço intactos, zero função removida. Rollback:
+  reverter merge v32.13 (Actions republica a v32.12).
+- Falta: conferência do Reges no iPhone; site Atualizações na mesma
+  entrega (outro agente); Figma.
