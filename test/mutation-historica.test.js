@@ -130,78 +130,191 @@ test('gate: erro do servidor (500) não libera nem com liberados no corpo', asyn
   assert.match(g.registro.get('salroTrava').innerHTML, /Não deu para conferir/);
 });
 
-/* ---- Meu IR: regra inline no monolito index.html ----
-   Limite honesto: a regra mora no <script> do index.html (sem app.js).
-   Em vez de refatorar o monolito, o teste EXTRAI as funções puras do
-   HTML publicado (brace-matching) e as executa — mutante na meta/%/
-   falta/preço-médio/ciclo morre aqui, sem tocar produção. */
-const html = fs.readFileSync(path.join(raiz, 'index.html'), 'utf8');
-function extrairFuncao(nome) {
-  const ini = html.indexOf('function ' + nome + '(');
-  assert.ok(ini >= 0, 'função sumiu do index.html: ' + nome);
-  let i = html.indexOf('{', ini), profundidade = 0;
-  for (let j = i; j < html.length; j++) {
-    if (html[j] === '{') profundidade++;
-    else if (html[j] === '}' && --profundidade === 0) return html.slice(ini, j + 1);
+/* ---- Meu IR: regras de dinheiro em src/lib/ (React/TypeScript) ----
+   Limite honesto: as regras puras moram em src/lib/*.ts, sem build no
+   teste. O teste EXTRAI as funções reais do fonte (removendo só
+   anotações de tipo) e as executa — mutante na meta/%/falta/preço-
+   médio/ciclo morre aqui, sem tocar produção. A parte de tela (card
+   da meta na CarteiraTab) é amarrada por asserção da fórmula exata
+   que liga a tela às funções testadas. */
+const ler = (p) => fs.readFileSync(path.join(raiz, p), 'utf8');
+function fimDoBloco(src, ini, abre, fecha) {
+  let prof = 0;
+  for (let i = ini; i < src.length; i++) {
+    const c = src[i];
+    const n = src[i + 1];
+    if (c === '/' && n === '/') { i = src.indexOf('\n', i); if (i < 0) break; continue; }
+    if (c === '/' && n === '*') { i = src.indexOf('*/', i + 2) + 1; continue; }
+    if (c === "'" || c === '"' || c === '`') {
+      for (i++; i < src.length; i++) {
+        if (src[i] === '\\') i++;
+        else if (src[i] === c) break;
+      }
+      continue;
+    }
+    if (c === abre) prof++;
+    else if (c === fecha && --prof === 0) return i;
   }
-  throw new Error('chave não fechou: ' + nome);
+  throw new Error('bloco não fechou: ' + abre + fecha);
 }
-function contextoIR(state, storage = {}) {
-  const el = { innerHTML: '' };
+function dividirTopo(src) {
+  const partes = [];
+  let prof = 0;
+  let ini = 0;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if ('([{<'.includes(c)) prof++;
+    else if (')]}>'.includes(c)) prof--;
+    else if (c === ',' && prof === 0) { partes.push(src.slice(ini, i)); ini = i + 1; }
+  }
+  partes.push(src.slice(ini));
+  return partes;
+}
+function semTiposParams(params) {
+  if (!params.trim()) return '';
+  return dividirTopo(params).map((p) => {
+    let prof = 0;
+    for (let i = 0; i < p.length; i++) {
+      const c = p[i];
+      if ('([{<'.includes(c)) prof++;
+      else if (')]}>'.includes(c)) prof--;
+      else if (c === ':' && prof === 0) return p.slice(0, i).replace(/\?\s*$/, '').trim();
+      else if (c === '=' && prof === 0) return p.trim();
+    }
+    return p.trim();
+  }).join(', ');
+}
+function semTiposVariaveis(corpo) {
+  let saida = '';
+  let resto = corpo;
+  for (;;) {
+    const m = resto.match(/(^|[;{\n]\s*)(const|let|var)\s+([A-Za-z_$][\w$]*)\s*:/);
+    if (!m) return saida + resto;
+    const iniTipo = m.index + m[0].length;
+    let prof = 0;
+    let i = iniTipo;
+    for (; i < resto.length; i++) {
+      const c = resto[i];
+      if ('([{<'.includes(c)) prof++;
+      else if (')]}>'.includes(c)) prof--;
+      else if (c === '=' && prof === 0 && resto[i + 1] !== '>') break;
+    }
+    assert.ok(i < resto.length, 'anotação de tipo sem inicializador');
+    saida += resto.slice(0, m.index) + m[1] + m[2] + ' ' + m[3] + ' ';
+    resto = resto.slice(i);
+  }
+}
+function extrairFuncao(arquivo, nome) {
+  const src = ler(arquivo);
+  const m = src.match(new RegExp('(?:export\\s+)?function\\s+' + nome + '\\s*\\('));
+  assert.ok(m, 'função sumiu de ' + arquivo + ': ' + nome);
+  const iniParen = m.index + m[0].lastIndexOf('(');
+  const fimParen = fimDoBloco(src, iniParen, '(', ')');
+  let pos = fimParen + 1;
+  while (/\s/.test(src[pos])) pos++;
+  if (src[pos] === ':') { // tipo de retorno
+    pos++;
+    while (/\s/.test(src[pos])) pos++;
+    if (src[pos] === '{') { pos = fimDoBloco(src, pos, '{', '}') + 1; while (/\s/.test(src[pos])) pos++; }
+    else { while (src[pos] !== '{') pos++; }
+  }
+  assert.equal(src[pos], '{', 'corpo não achado: ' + nome);
+  const fimCorpo = fimDoBloco(src, pos, '{', '}');
+  const params = semTiposParams(src.slice(iniParen + 1, fimParen));
+  const corpo = semTiposVariaveis(src.slice(pos, fimCorpo + 1));
+  return 'function ' + nome + '(' + params + ') ' + corpo;
+}
+function extrairConst(arquivo, nome) {
+  const src = ler(arquivo);
+  const m = src.match(new RegExp('(?:export\\s+)?const\\s+' + nome + '\\b'));
+  assert.ok(m, 'constante sumiu de ' + arquivo + ': ' + nome);
+  const iniIgual = src.indexOf('=', m.index);
+  let prof = 0;
+  for (let i = iniIgual + 1; i < src.length; i++) {
+    const c = src[i];
+    if ('([{'.includes(c)) prof++;
+    else if (')]}'.includes(c)) prof--;
+    else if (c === ';' && prof === 0) return 'const ' + nome + ' =' + src.slice(iniIgual + 1, i) + ';';
+  }
+  throw new Error('constante não fecha: ' + nome);
+}
+const FUNCOES_IR = [
+  ['src/lib/format.ts', 'fmt'], ['src/lib/format.ts', 'pct'],
+  ['src/lib/format.ts', 'formatarPorcento'], ['src/lib/format.ts', 'parseNumBR'],
+  ['src/lib/format.ts', 'b3Norm'],
+  ['src/lib/calculations.ts', 'metaObjetivo'],
+  ['src/lib/calculations.ts', 'computePositions'],
+  ['src/lib/calculations.ts', 'rebCfg'],
+  ['src/lib/cycle.ts', 'cicloInicioParaFechamento'],
+  ['src/lib/cycle.ts', 'cicloFechamentoParaInicio'],
+  ['src/lib/cycle.ts', 'ultimoDiaMes'], ['src/lib/cycle.ts', 'cicloDiaFechamento'],
+  ['src/lib/cycle.ts', 'cicloFechamento'], ['src/lib/cycle.ts', 'periodoChaveDe'],
+  ['src/lib/brapi.ts', 'parseBrapiQuotes'], ['src/lib/brapi.ts', 'buscarB3Local'],
+  ['src/lib/storage.ts', 'syncPendente'],
+];
+const CODIGO_IR = [
+  extrairConst('src/lib/types.ts', 'REB_PADRAO'),
+  extrairConst('src/lib/cycle.ts', 'CICLO_FECH_KEY'),
+  extrairConst('src/lib/storage.ts', 'SYNC_PENDENTE_KEY'),
+  ...FUNCOES_IR.map(([arquivo, nome]) => extrairFuncao(arquivo, nome)),
+].join('\n');
+function contextoIR(storage = {}) {
   const sandbox = {
-    state, console,
+    console,
     localStorage: { getItem: (k) => (k in storage ? storage[k] : null), setItem() {}, removeItem() {} },
-    REB_PADRAO: { aporte: 500, alvos: { acao: 25, fii: 30, etf: 20, tesouro: 25 } },
-    b3Itens: [['BBSE3', 'BB Seguridade'], ['MXRF11', 'Maxi Renda']],
-    document: { getElementById: () => el },
   };
-  sandbox.$ = () => el;
-  const nomes = ['fmt', 'pct', 'formatarPorcento', 'metaObjetivo', 'renderMeta2M',
-    'computePositions', 'cicloInicioParaFechamento', 'cicloFechamentoParaInicio',
-    'ultimoDiaMes', 'cicloDiaFechamento', 'cicloFechamento', 'periodoChaveDe', 'parseNumBR',
-    'parseBrapiQuotes', 'rebCfg', 'syncPendente', 'b3Norm', 'buscarB3Local'];
-  vm.runInNewContext(nomes.map(extrairFuncao).join('\n'), sandbox);
-  return { sandbox, el };
+  vm.runInNewContext(CODIGO_IR, sandbox);
+  return sandbox;
 }
 
 test('IR meta: editável pelo usuário — meta dele vale, 2M é só exemplo inicial', () => {
-  assert.equal(contextoIR({ metaObjetivo: 500000 }).sandbox.metaObjetivo(), 500000);
-  assert.equal(contextoIR({}).sandbox.metaObjetivo(), 2000000);
-  assert.equal(contextoIR({ metaObjetivo: 0 }).sandbox.metaObjetivo(), 2000000);
-  assert.equal(contextoIR({ metaObjetivo: -10 }).sandbox.metaObjetivo(), 2000000);
-  assert.equal(contextoIR({ metaObjetivo: 'abc' }).sandbox.metaObjetivo(), 2000000);
+  const s = contextoIR();
+  assert.equal(s.metaObjetivo({ metaObjetivo: 500000 }), 500000);
+  assert.equal(s.metaObjetivo({}), 2000000);
+  assert.equal(s.metaObjetivo({ metaObjetivo: 0 }), 2000000);
+  assert.equal(s.metaObjetivo({ metaObjetivo: -10 }), 2000000);
+  assert.equal(s.metaObjetivo({ metaObjetivo: 'abc' }), 2000000);
 });
 
 test('IR meta: % e falta saem da meta DELE (500 mil), não de 2M fixo', () => {
-  const { sandbox, el } = contextoIR({ metaObjetivo: 500000, meta2mAtual: 125000 });
-  sandbox.renderMeta2M(0, 0);
-  assert.match(el.innerHTML, /25,0%/); // 125k/500k; com 2M fixo seria 6,3%
-  assert.match(el.innerHTML, /Faltam/);
-  assert.ok(el.innerHTML.includes(sandbox.fmt(375000)), 'falta = 500k-125k');
-  assert.ok(!el.innerHTML.includes(sandbox.fmt(1875000)), 'falta de 2M fixo vazou');
+  const s = contextoIR();
+  const state = { metaObjetivo: 500000, meta2mAtual: 125000 };
+  const metaObj = s.metaObjetivo(state);
+  const atualSalvo = Number(state.meta2mAtual);
+  assert.equal(s.formatarPorcento(atualSalvo, metaObj), '25,0%'); // 125k/500k; com 2M fixo seria 6,3%
+  const faltaMeta = Math.max(0, metaObj - atualSalvo);
+  assert.equal(s.fmt(faltaMeta), s.fmt(375000)); // falta = 500k-125k
+  assert.notEqual(s.fmt(faltaMeta), s.fmt(1875000)); // falta de 2M fixo não vaza
+  const carteira = ler('src/components/tabs/CarteiraTab.tsx');
+  assert.ok(carteira.includes('const metaObj = metaObjetivo(state);'), 'tela fora da meta dele');
+  assert.ok(carteira.includes('const faltaMeta = temAtual ? Math.max(0, metaObj - atualSalvo) : 0;'), 'falta da tela fora da meta dele');
+  assert.ok(carteira.includes('formatarPorcento(atualSalvo, metaObj)'), '% da tela fora da meta dele');
+  assert.match(carteira, /Faltam/);
 });
 
 test('IR meta: atingida não mostra falta negativa; sem valor, sem % inventada', () => {
-  const a = contextoIR({ metaObjetivo: 100000, meta2mAtual: 150000 });
-  a.sandbox.renderMeta2M(0, 0);
-  assert.match(a.el.innerHTML, /Meta atingida/);
-  const b = contextoIR({ metaObjetivo: 100000 });
-  b.sandbox.renderMeta2M(0, 0);
-  assert.match(b.el.innerHTML, /Sem valor digitado, sem barra/);
+  const s = contextoIR();
+  const metaObj = s.metaObjetivo({ metaObjetivo: 100000 });
+  assert.equal(Math.max(0, metaObj - 150000), 0);
+  const carteira = ler('src/components/tabs/CarteiraTab.tsx');
+  assert.ok(carteira.includes('faltaMeta > 0'), 'tela mostra falta mesmo atingida');
+  assert.match(carteira, /Meta atingida/);
+  assert.ok(carteira.includes('const temAtual = atualSalvo !== null'), 'sem valor vira % inventada');
+  assert.match(carteira, /Sem valor digitado, sem barra/);
 });
 
 test('IR %: todo zero/ausente é null; ínfimo é <0,1%, nunca 0,0% mentiroso', () => {
-  const { sandbox } = contextoIR({});
-  assert.equal(sandbox.formatarPorcento(10, 0), null);
-  assert.equal(sandbox.formatarPorcento(10, -5), null);
-  assert.equal(sandbox.formatarPorcento(1, 100000), '<0,1%');
-  assert.equal(sandbox.formatarPorcento(1, 4), '25,0%');
-  assert.equal(sandbox.formatarPorcento(0, 4), '0,0%');
+  const s = contextoIR();
+  assert.equal(s.formatarPorcento(10, 0), null);
+  assert.equal(s.formatarPorcento(10, -5), null);
+  assert.equal(s.formatarPorcento(1, 100000), '<0,1%');
+  assert.equal(s.formatarPorcento(1, 4), '25,0%');
+  assert.equal(s.formatarPorcento(0, 4), '0,0%');
 });
 
 test('IR preço médio: compra soma taxas; venda reduz pelo PM sem mudá-lo', () => {
-  const { sandbox } = contextoIR({});
-  const pos = sandbox.computePositions([
+  const s = contextoIR();
+  const pos = s.computePositions([
     { assetId: 'a', date: '2026-01-01', side: 'compra', qty: 10, price: 10, fees: 10 },
     { assetId: 'a', date: '2026-01-02', side: 'compra', qty: 10, price: 20, fees: 0 },
     { assetId: 'a', date: '2026-01-03', side: 'venda', qty: 5, price: 30, fees: 5 },
@@ -214,35 +327,38 @@ test('IR preço médio: compra soma taxas; venda reduz pelo PM sem mudá-lo', ()
 });
 
 test('IR ciclo editável: início é dia seguinte ao fechamento, fronteira certa', () => {
-  const { sandbox } = contextoIR({});
-  assert.equal(sandbox.cicloInicioParaFechamento(25), 26);
-  assert.equal(sandbox.cicloInicioParaFechamento(31), 1);
-  assert.equal(sandbox.cicloFechamentoParaInicio(26), 25);
-  assert.equal(sandbox.cicloFechamentoParaInicio(1), 31);
-  assert.equal(sandbox.periodoChaveDe('2026-12-25', 25), '2026-12');
-  assert.equal(sandbox.periodoChaveDe('2026-12-26', 25), '2027-01');
-  assert.equal(sandbox.periodoChaveDe('2026-02-28', 31), '2026-02'); // mês curto fecha no último dia
-  assert.equal(sandbox.periodoChaveDe('2026-12-10', null), '2026-12'); // sem ciclo = calendário
+  const s = contextoIR();
+  assert.equal(s.cicloInicioParaFechamento(25), 26);
+  assert.equal(s.cicloInicioParaFechamento(31), 1);
+  assert.equal(s.cicloFechamentoParaInicio(26), 25);
+  assert.equal(s.cicloFechamentoParaInicio(1), 31);
+  assert.equal(s.periodoChaveDe('2026-12-25', 25), '2026-12');
+  assert.equal(s.periodoChaveDe('2026-12-26', 25), '2027-01');
+  assert.equal(s.periodoChaveDe('2026-02-28', 31), '2026-02'); // mês curto fecha no último dia
+  assert.equal(s.periodoChaveDe('2026-12-10', null), '2026-12'); // sem ciclo = calendário
 });
 
 test('IR parseNumBR: formato brasileiro não vira outro número', () => {
-  const { sandbox } = contextoIR({});
-  assert.equal(sandbox.parseNumBR('1.234,56'), 1234.56);
-  assert.equal(sandbox.parseNumBR('R$ 47,00'), 47);
-  assert.equal(sandbox.parseNumBR(''), 0);
-  assert.equal(sandbox.parseNumBR(',5'), 0.5);
+  const s = contextoIR();
+  assert.equal(s.parseNumBR('1.234,56'), 1234.56);
+  assert.equal(s.parseNumBR('R$ 47,00'), 47);
+  assert.equal(s.parseNumBR(''), 0);
+  assert.equal(s.parseNumBR(',5'), 0.5);
 });
 
 test('IR fonte: versão 32 exibida e Excel da meta usa a meta do usuário', () => {
-  assert.match(html, /versão 32/);
-  assert.ok(html.includes('pctX(atualMeta,metaObjX)'), 'Excel % fora da meta dele');
-  assert.ok(html.includes('Math.max(0,metaObjX-atualMeta)'), 'Excel falta fora da meta dele');
-  assert.ok(html.includes('id="meta-objetivo"'), 'campo de editar a meta sumiu');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\./);
+  assert.ok(ler('src/components/SalroMark.tsx').includes('Meu IR · versão {APP_VERSION}'), 'versão sumiu do rodapé');
+  const excel = ler('src/lib/excel.ts');
+  assert.ok(excel.includes('const metaObjX = metaObjetivo(state);'), 'Excel fora da meta dele');
+  assert.ok(excel.includes('pctX(atualMeta, metaObjX)'), 'Excel % fora da meta dele');
+  assert.ok(excel.includes('Math.max(0, metaObjX - atualMeta)'), 'Excel falta fora da meta dele');
+  assert.ok(ler('src/components/tabs/CarteiraTab.tsx').includes('id="meta-objetivo"'), 'campo de editar a meta sumiu');
 });
 
 test('IR brapi: cotação inválida/ausente vira faltante, nunca preço inventado', () => {
-  const { sandbox } = contextoIR({});
-  const r = sandbox.parseBrapiQuotes({ results: [
+  const s = contextoIR();
+  const r = s.parseBrapiQuotes({ results: [
     { symbol: 'BBSE3', regularMarketPrice: 35.5, regularMarketTime: 123 },
     { symbol: 'MXRF11', regularMarketPrice: 0 },
   ] }, ['BBSE3', 'MXRF11', 'XXXX3']);
@@ -252,17 +368,23 @@ test('IR brapi: cotação inválida/ausente vira faltante, nunca preço inventad
 });
 
 test('IR rebalanceamento: aporte zerado/negativo cai no padrão, dele vale', () => {
-  assert.equal(contextoIR({ rebalance: { aporte: 0 } }).sandbox.rebCfg().aporte, 500);
-  assert.equal(contextoIR({ rebalance: { aporte: 900 } }).sandbox.rebCfg().aporte, 900);
+  const s = contextoIR();
+  assert.equal(s.rebCfg({ rebalance: { aporte: 0 } }).aporte, 500);
+  assert.equal(s.rebCfg({ rebalance: { aporte: -50 } }).aporte, 500);
+  assert.equal(s.rebCfg({ rebalance: { aporte: 900 } }).aporte, 900);
 });
 
 test('IR sync: pendente só com a marca exata; busca B3 exige 2 letras', () => {
-  assert.equal(contextoIR({}, { 'mdi-sync-pendente': '1' }).sandbox.syncPendente(), true);
-  assert.equal(contextoIR({}, { 'mdi-sync-pendente': '0' }).sandbox.syncPendente(), false);
-  assert.equal(contextoIR({}).sandbox.syncPendente(), false);
-  const { sandbox } = contextoIR({});
-  assert.equal(sandbox.buscarB3Local('b').length, 0);
-  assert.equal(sandbox.buscarB3Local('bb')[0][0], 'BBSE3');
+  assert.equal(contextoIR({ 'mdi-sync-pendente': '1' }).syncPendente(), true);
+  assert.equal(contextoIR({ 'mdi-sync-pendente': '0' }).syncPendente(), false);
+  assert.equal(contextoIR().syncPendente(), false);
+  const s = contextoIR();
+  const itens = [
+    { ticker: 'BBSE3', name: 'BB Seguridade', type: 'acao' },
+    { ticker: 'MXRF11', name: 'Maxi Renda', type: 'fii' },
+  ];
+  assert.equal(s.buscarB3Local(itens, 'b').length, 0);
+  assert.equal(s.buscarB3Local(itens, 'bb')[0].ticker, 'BBSE3');
 });
 
 test('gate: pedir link mágico mostra o aviso do servidor (texto, não objeto)', async () => {

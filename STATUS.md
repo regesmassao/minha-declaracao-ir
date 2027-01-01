@@ -252,3 +252,27 @@ Atualizado: 2027-01-01, v32.13 aviso opcional de atualização.
   reverter merge v32.13 (Actions republica a v32.12).
 - Falta: conferência do Reges no iPhone; site Atualizações na mesma
   entrega (outro agente); Figma.
+
+## Testes da main corrigidos (2027-01-01, #34) — sem bump de versão
+- Reges autorizou processar o checkout e corrigir: suíte completa
+  `node --test test/*.test.js` saiu de 80 testes/60 ok/20 falhas para
+  **80/80**. Nenhuma falha era bug para o usuário; eram testes da era
+  monolito que não acompanharam o React nem o build de ícones.
+- Só testes + este STATUS mudaram (produção, dados, versão 32.13,
+  cache e manual intactos): ciclo-1615 extrai
+  `aplicarMigracaoCiclo1615` de `src/lib/cycle.ts` e confere a chamada
+  antes de ler estado/ciclo + consistência de versão/cache;
+  mutation-historica extrai as regras de dinheiro de `src/lib/`
+  (meta/%/falta, preço médio, ciclo, parseNumBR, brapi, rebalanceamento,
+  sync/B3) com os mesmos valores esperados e amarra o card da meta e o
+  Excel à fórmula da meta do usuário; hubs aceita ícone que nasce no
+  build (`scripts/icones-base64.json` + gerador) e o prefixo absoluto
+  `/minha-declaracao-ir/` do manifest; rodape-isotipo-v3210 parou de
+  exigir o SVG antigo (isotipo oficial PNG, guarda em
+  isotipo-rodape.test.js).
+- Prova de guarda: mutantes de propósito (meta padrão 2M→1M e migração
+  de ciclo 25→26) fazem a suíte falhar de novo. CI continua rodando só
+  untangle-minimo (workflow fora do alcance do conector); rodar a
+  suíte completa localmente antes de publicar.
+- Rollback: reverter o merge desta correção (só testes/STATUS; o app
+  publicado não muda).
