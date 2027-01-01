@@ -58,8 +58,8 @@ test('nenhum console.* em produção (segredo nunca logado)', () => {
   }
 });
 
-test('versão 32.12 e cache novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.12.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.12'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-12-rodape-centro/, p);
+test('versão 32.13 e cache novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.13.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.13'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-13-aviso-atualizacao/, p);
 });

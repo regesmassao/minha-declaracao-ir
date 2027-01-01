@@ -1,6 +1,6 @@
 // Minha Declaração de IR — service worker (página: rede primeiro; demais arquivos: cache primeiro)
-var CACHE = "mdi-pwa-v32-12-rodape-centro";
-var FILES = ["./", "./index.html", "./gate.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
+var CACHE = "mdi-pwa-v32-13-aviso-atualizacao";
+var FILES = ["./", "./index.html", "./gate.js", "./aviso-atualizacao.js", "./manifest.webmanifest", "./icon.svg", "./icon-180.png", "./icon-192.png", "./icon-512.png", "./icon-512-maskable.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
@@ -23,6 +23,7 @@ self.addEventListener("fetch", function (e) {
   // primeira resposta (o autocomplete da B3 repetia a primeira busca
   // e a leitura da nuvem podia voltar velha). Bug corrigido na v23.
   if (new URL(e.request.url).origin !== self.location.origin) return;
+  if (/\/versao\.json$/.test(new URL(e.request.url).pathname)) return; // aviso de atualização: sempre rede, nunca cache
   var ehPagina = e.request.mode === "navigate" || e.request.url.indexOf("index.html") >= 0 || e.request.url.replace(/\?.*$/, "").slice(-1) === "/";
   if (ehPagina) {
     // Rede primeiro: versão nova entra na hora quando há internet; sem rede, usa o cache.

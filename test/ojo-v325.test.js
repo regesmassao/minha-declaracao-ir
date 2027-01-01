@@ -69,8 +69,8 @@ test('zero funcao removida: dados mdi-v1, backup/sync, token mascarado, login me
   }
 });
 
-test('versao 32.12 e cache OJO consistentes', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.12.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.12'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-12-rodape-centro/, p);
+test('versao 32.13 e cache OJO consistentes', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.13.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.13'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-13-aviso-atualizacao/, p);
 });

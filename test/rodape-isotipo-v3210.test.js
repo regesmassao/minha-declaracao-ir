@@ -12,10 +12,10 @@ test('rodapé: isotipo oficial árvore+faísca pinheiro, sozinho, frase só no r
   const shell=ler('src/components/AppShell.tsx');
   assert.doesNotMatch(shell,/Valorizando cada momento/);
 });
-test('versão 32.10, cache, manual e STATUS',()=>{
-  assert.equal(JSON.parse(ler('package.json')).version,'32.10.0');
-  assert.match(ler('src/lib/types.ts'),/APP_VERSION = '32\.10'/);
-  for(const p of ['sw.js','public/sw.js']) assert.match(ler(p),/mdi-pwa-v32-10-rodape-isotipo/,p);
-  assert.ok(fs.existsSync(path.join(__dirname,'..','manual-meu-ir-v32.10.md')));
-  assert.match(ler('STATUS.md'),/v32\.10/);
+test('versão 32.13, cache, manual e STATUS',()=>{
+  assert.equal(JSON.parse(ler('package.json')).version,'32.13.0');
+  assert.match(ler('src/lib/types.ts'),/APP_VERSION = '32\.13'/);
+  for(const p of ['sw.js','public/sw.js']) assert.match(ler(p),/mdi-pwa-v32-13-aviso-atualizacao/,p);
+  assert.ok(fs.existsSync(path.join(__dirname,'..','manual-meu-ir-v32.13.md')));
+  assert.match(ler('STATUS.md'),/v32\.13/);
 });

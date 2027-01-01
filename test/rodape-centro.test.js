@@ -25,10 +25,10 @@ test('frase só no rodapé', () => {
   assert.doesNotMatch(ler('src/components/AppShell.tsx'), /Valorizando cada momento/);
 });
 
-test('versão 32.12, cache e manual novos', () => {
-  assert.equal(JSON.parse(ler('package.json')).version, '32.12.0');
-  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.12'/);
-  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-12-rodape-centro/, p);
-  assert.ok(fs.existsSync(path.join(__dirname, '..', 'manual-meu-ir-v32.12.md')));
-  assert.match(ler('STATUS.md'), /v32\.12/);
+test('versão 32.13, cache e manual novos', () => {
+  assert.equal(JSON.parse(ler('package.json')).version, '32.13.0');
+  assert.match(ler('src/lib/types.ts'), /APP_VERSION = '32\.13'/);
+  for (const p of ['sw.js', 'public/sw.js']) assert.match(ler(p), /mdi-pwa-v32-13-aviso-atualizacao/, p);
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'manual-meu-ir-v32.13.md')));
+  assert.match(ler('STATUS.md'), /v32\.13/);
 });
